@@ -1,14 +1,13 @@
-import glob
-import os
+from pathlib import Path
 import pandas as pd
 
 
-def load_all_datasets(data_dir: str = "Datasets") -> dict[str, pd.DataFrame]:
+def load_all_datasets(data_dir: Path = Path("data/raw")) -> dict[str, pd.DataFrame]:
     """Load all CSV datasets from data_dir and print basic diagnostics."""
-    files = sorted(glob.glob(os.path.join(data_dir, "*.csv")))
+    files = sorted(data_dir.glob("*.csv"))
     datasets = {}
     for path in files:
-        name = os.path.basename(path)
+        name = path.name
         df = pd.read_csv(path)
         datasets[name] = df
         print("=" * 80)
