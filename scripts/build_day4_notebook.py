@@ -1,3 +1,5 @@
+"""Build notebooks/04_performance_analytics.ipynb for Day 4 metrics and scorecard exports."""
+
 import json
 from pathlib import Path
 

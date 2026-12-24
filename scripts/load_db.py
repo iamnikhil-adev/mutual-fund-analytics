@@ -1,3 +1,5 @@
+"""Load cleaned mutual fund CSVs into the SQLite database bluestock_mf.db."""
+
 from pathlib import Path
 import sqlite3
 import pandas as pd

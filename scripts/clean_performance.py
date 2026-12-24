@@ -1,3 +1,5 @@
+"""Clean and validate scheme performance metrics into data/processed/clean_performance.csv."""
+
 from pathlib import Path
 import pandas as pd
 

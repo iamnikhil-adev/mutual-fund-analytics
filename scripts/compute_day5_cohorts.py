@@ -1,3 +1,5 @@
+"""Compute Day 5 investor cohort retention and SIP behavior analytics."""
+
 import sqlite3
 from pathlib import Path
 

@@ -1,3 +1,5 @@
+"""Execute analytical SQL queries against bluestock_mf.db."""
+
 from pathlib import Path
 import sqlite3
 import pandas as pd

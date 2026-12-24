@@ -1,3 +1,5 @@
+"""Compute Day 4 mutual fund performance, risk, and benchmark-relative metrics."""
+
 import sqlite3
 from pathlib import Path
 import numpy as np

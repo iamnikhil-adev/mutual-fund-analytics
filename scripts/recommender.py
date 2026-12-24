@@ -1,4 +1,4 @@
-﻿"""Simple mutual fund recommender based on investor risk appetite and Sharpe ratio."""
+"""Simple mutual fund recommender based on investor risk appetite and Sharpe ratio."""
 import argparse
 from pathlib import Path
 import pandas as pd

@@ -1,3 +1,5 @@
+"""Clean raw NAV history, forward-fill business days, and compute daily returns."""
+
 from pathlib import Path
 import pandas as pd
 

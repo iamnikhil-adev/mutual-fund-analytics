@@ -1,3 +1,5 @@
+"""Clean and validate investor transactions into data/processed/clean_transactions.csv."""
+
 from pathlib import Path
 import pandas as pd
 

@@ -1,3 +1,5 @@
+"""Build notebooks/03_eda_analysis.ipynb with Day 3 EDA visualizations and findings."""
+
 import json
 from pathlib import Path
 

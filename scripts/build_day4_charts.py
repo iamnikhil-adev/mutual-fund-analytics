@@ -1,3 +1,5 @@
+"""Generate Day 4 Sharpe/Sortino, efficient frontier, and drawdown charts."""
+
 from pathlib import Path
 import matplotlib.pyplot as plt
 import matplotlib.ticker as mticker
