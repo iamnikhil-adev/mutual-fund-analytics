@@ -97,7 +97,7 @@ sns.heatmap(
     ret_plot,
     annot=True,
     fmt=".1f",
-    cmap="YlGnBu",
+    cmap="Purples",
     vmin=0,
     vmax=100,
     linewidths=0.5,
@@ -118,7 +118,7 @@ fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13, 5.5))
 
 sns.barplot(
     data=sip_summary, x="age_group", y="repeat_sip_pct", hue="city_tier",
-    palette=["#1f77b4", "#ff7f0e"], ax=ax1
+    palette=["#5B3FD6", "#F97316"], ax=ax1
 )
 ax1.set_title("Repeat SIP Investor Rate (%) by Age & City Tier")
 ax1.set_xlabel("Age Group")
@@ -128,7 +128,7 @@ ax1.legend(title="City Tier", frameon=True)
 
 sns.barplot(
     data=sip_summary, x="age_group", y="total_sip_lakh", hue="city_tier",
-    palette=["#2ca02c", "#9467bd"], ax=ax2
+    palette=["#0F9D8A", "#8B5CF6"], ax=ax2
 )
 ax2.set_title("Total SIP Volume (₹ Lakh) by Age & City Tier")
 ax2.set_xlabel("Age Group")

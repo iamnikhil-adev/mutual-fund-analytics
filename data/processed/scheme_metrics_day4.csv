@@ -1,41 +1,41 @@
 n_trading_days,cagr_pct,volatility_ann_pct,downside_dev_pct,max_drawdown_pct,sharpe_ratio,sortino_ratio,calmar_ratio,beta_full,alpha_full_pct,beta_pre_may24,alpha_pre_may24_pct,tracking_error_pct,info_ratio_pre_may24,amfi_code,scheme_name,fund_house,category
-1149,2.78,14.55,14.25,-24.73,-0.256,-0.261,0.112,-0.026,-2.98,-0.054,4.8,19.61,-0.207,100016,HDFC Top 100 Fund - Regular Plan - Growth,HDFC Mutual Fund,Equity
-1149,4.38,3.91,3.9,-4.31,-0.543,-0.543,1.017,-0.016,-2.19,-0.008,-3.28,13.24,-0.887,100025,HDFC Short Term Debt Fund - Regular - Growth,HDFC Mutual Fund,Debt
-1149,29.31,18.94,18.45,-16.22,1.204,1.236,1.807,-0.011,24.7,0.005,23.34,23.44,0.639,100033,HDFC Mid-Cap Opportunities Fund - Regular - Growth,HDFC Mutual Fund,Equity
-1149,22.6,14.57,13.98,-11.29,1.105,1.151,2.001,0.034,17.58,0.061,10.92,18.93,0.16,101206,ABSL Frontline Equity Fund - Regular - Growth,Aditya Birla Sun Life MF,Equity
-1149,7.91,25.8,25.34,-35.45,0.055,0.056,0.223,-0.06,4.52,-0.021,22.98,29.23,0.493,101207,ABSL Small Cap Fund - Regular - Growth,Aditya Birla Sun Life MF,Equity
-1149,6.28,0.51,0.52,-0.16,-0.44,-0.43,38.688,0.001,-0.22,0.002,-0.15,12.55,-0.681,101208,ABSL Liquid Fund - Regular - Growth,Aditya Birla Sun Life MF,Debt
-1149,17.26,12.84,12.46,-10.86,0.838,0.863,1.589,-0.002,12.0,0.04,8.75,17.7,0.039,102885,UTI Nifty 50 Index Fund - Regular - Growth,UTI Mutual Fund,Equity
-1149,0.88,18.13,18.51,-28.0,-0.31,-0.303,0.031,-0.061,-3.96,-0.051,2.29,22.36,-0.293,102886,UTI Mid Cap Fund - Regular - Growth,UTI Mutual Fund,Equity
-1149,16.47,15.76,15.08,-21.29,0.633,0.662,0.774,0.04,11.33,0.027,3.62,19.86,-0.229,102887,UTI Flexi Cap Fund - Regular - Growth,UTI Mutual Fund,Equity
-1149,23.14,14.15,13.84,-17.41,1.176,1.202,1.329,0.036,18.01,0.006,16.97,19.04,0.453,118632,Nippon India Large Cap Fund - Regular - Growth,Nippon India MF,Equity
-1149,16.04,14.0,13.25,-18.63,0.681,0.72,0.861,0.013,10.35,0.029,1.13,18.37,-0.383,118633,Nippon India Large Cap Fund - Direct - Growth,Nippon India MF,Equity
-1149,15.85,25.24,25.09,-23.34,0.37,0.373,0.679,0.009,13.04,0.08,20.37,27.96,0.452,118634,Nippon India Small Cap Fund - Regular - Growth,Nippon India MF,Equity
-1149,15.6,12.98,12.63,-11.51,0.701,0.721,1.356,-0.014,9.77,0.016,4.61,17.86,-0.205,118635,Nippon India ETF Nifty 50 BeES,Nippon India MF,Equity
-1149,5.05,3.99,3.99,-8.32,-0.363,-0.362,0.608,-0.008,-1.33,-0.003,-4.13,13.18,-0.953,118636,Nippon India Gilt Securities Fund - Regular - Growth,Nippon India MF,Debt
-1149,6.29,13.95,13.83,-14.4,-0.015,-0.015,0.437,-0.02,0.59,-0.006,4.33,18.76,-0.22,119092,Axis Bluechip Fund - Regular - Growth,Axis Mutual Fund,Equity
-1149,7.61,13.98,14.04,-21.75,0.08,0.079,0.35,-0.008,2.13,0.042,-1.74,18.18,-0.539,119093,Axis Bluechip Fund - Direct - Growth,Axis Mutual Fund,Equity
-1149,27.2,19.41,18.45,-20.96,1.067,1.122,1.298,-0.06,22.75,-0.032,20.42,23.03,0.51,119094,Axis Midcap Fund - Regular - Growth,Axis Mutual Fund,Equity
-1149,1.06,25.07,24.92,-51.68,-0.217,-0.219,0.02,0.013,-1.74,0.045,9.51,27.31,0.054,119095,Axis Small Cap Fund - Regular - Growth,Axis Mutual Fund,Equity
-1149,5.62,3.97,3.95,-4.33,-0.223,-0.224,1.297,0.012,-0.69,0.023,0.7,12.9,-0.582,119120,SBI Magnum Gilt Fund - Regular Plan - Growth,SBI Mutual Fund,Debt
-1149,24.82,13.74,13.15,-15.01,1.333,1.393,1.653,-0.056,19.23,-0.078,9.65,19.24,0.031,119551,SBI Bluechip Fund - Regular Plan - Growth,SBI Mutual Fund,Equity
-1149,21.19,13.94,13.58,-11.8,1.054,1.081,1.795,-0.02,15.28,-0.072,28.67,19.49,1.009,119552,SBI Bluechip Fund - Direct Plan - Growth,SBI Mutual Fund,Equity
-1149,31.55,25.14,24.08,-28.71,0.997,1.04,1.099,0.074,29.15,0.108,37.08,26.97,1.097,119598,SBI Small Cap Fund - Regular Plan - Growth,SBI Mutual Fund,Equity
-1149,2.41,24.95,25.18,-52.57,-0.164,-0.163,0.046,0.008,-1.26,-0.048,2.13,28.67,-0.233,119599,SBI Small Cap Fund - Direct Plan - Growth,SBI Mutual Fund,Equity
-1149,17.96,13.88,13.52,-13.9,0.825,0.848,1.292,-0.004,12.69,0.031,17.35,18.72,0.492,120503,ICICI Pru Bluechip Fund - Regular - Growth,ICICI Prudential MF,Equity
-1149,22.7,14.36,14.1,-12.59,1.128,1.15,1.804,0.017,17.23,-0.046,20.87,19.51,0.619,120504,ICICI Pru Bluechip Fund - Direct - Growth,ICICI Prudential MF,Equity
-1149,32.09,19.29,18.37,-18.19,1.327,1.393,1.764,-0.017,27.4,-0.053,32.61,23.4,1.015,120505,ICICI Pru Midcap Fund - Regular - Growth,ICICI Prudential MF,Equity
-1149,16.43,15.23,14.93,-19.83,0.652,0.665,0.829,0.048,11.5,0.096,5.14,19.01,-0.129,120506,ICICI Pru Value Discovery Fund - Regular - Growth,ICICI Prudential MF,Equity
-1149,6.96,0.49,0.49,-0.1,0.939,0.952,71.256,-0.001,0.47,-0.001,0.39,12.58,-0.638,120507,ICICI Pru Liquid Fund - Regular - Growth,ICICI Prudential MF,Debt
-1149,12.94,13.46,13.28,-17.57,0.478,0.485,0.736,0.042,7.74,0.031,9.13,18.49,0.053,120841,Kotak Bluechip Fund - Regular - Growth,Kotak Mahindra MF,Equity
-1149,6.06,17.89,18.22,-24.0,-0.025,-0.024,0.252,0.001,1.68,-0.028,-3.32,22.15,-0.54,120842,Kotak Emerging Equity Fund - Regular - Growth,Kotak Mahindra MF,Equity
-1149,29.17,15.89,15.01,-12.97,1.427,1.51,2.248,-0.009,24.78,-0.007,24.67,20.5,0.79,120843,Kotak Flexicap Fund - Regular - Growth,Kotak Mahindra MF,Equity
-1149,6.66,0.51,0.51,-0.12,0.31,0.312,57.263,-0.0,0.17,0.0,0.28,12.56,-0.646,120844,Kotak Liquid Fund - Regular - Growth,Kotak Mahindra MF,Debt
-1149,18.27,14.67,14.12,-15.2,0.802,0.834,1.202,-0.005,13.05,0.014,9.81,19.31,0.079,125497,HDFC Top 100 Fund - Direct Plan - Growth,HDFC Mutual Fund,Equity
-1149,11.01,18.35,18.42,-21.12,0.246,0.245,0.521,-0.019,6.18,-0.074,0.53,22.82,-0.372,125498,HDFC Mid-Cap Opportunities Fund - Direct - Growth,HDFC Mutual Fund,Equity
-1149,29.2,14.19,14.05,-11.27,1.599,1.616,2.592,-0.028,24.43,-0.045,18.34,19.46,0.491,148567,Mirae Asset Large Cap Fund - Regular - Growth,Mirae Asset MF,Equity
-1149,21.23,15.43,14.98,-15.27,0.955,0.983,1.39,0.0,16.6,0.02,23.79,19.73,0.788,148568,Mirae Asset Emerging Bluechip Fund - Regular - Growth,Mirae Asset MF,Equity
-1149,30.43,17.67,16.75,-16.4,1.354,1.429,1.856,-0.01,26.18,0.033,24.31,21.62,0.748,148569,Mirae Asset Tax Saver Fund - Regular - Growth,Mirae Asset MF,Equity
-1149,13.11,14.35,14.23,-14.11,0.46,0.464,0.929,0.015,7.63,0.023,1.9,18.98,-0.332,149322,DSP Top 100 Equity Fund - Regular - Growth,DSP Mutual Fund,Equity
-1149,28.4,17.75,17.69,-17.25,1.234,1.238,1.646,0.003,23.96,-0.025,15.98,21.81,0.338,149323,DSP Midcap Fund - Regular - Growth,DSP Mutual Fund,Equity
-1149,31.3,24.84,23.89,-31.17,0.998,1.038,1.004,0.133,29.17,0.099,28.73,26.96,0.785,149324,DSP Small Cap Fund - Regular - Growth,DSP Mutual Fund,Equity
+1149,2.78,14.55,8.35,-24.73,-0.256,-0.446,0.112,-0.026,-2.98,-0.054,4.8,19.61,-0.207,100016,HDFC Top 100 Fund - Regular Plan - Growth,HDFC Mutual Fund,Equity
+1149,4.38,3.91,2.35,-4.31,-0.543,-0.902,1.017,-0.016,-2.19,-0.008,-3.28,13.24,-0.887,100025,HDFC Short Term Debt Fund - Regular - Growth,HDFC Mutual Fund,Debt
+1149,29.31,18.94,11.32,-16.22,1.204,2.014,1.807,-0.011,24.7,0.005,23.34,23.44,0.639,100033,HDFC Mid-Cap Opportunities Fund - Regular - Growth,HDFC Mutual Fund,Equity
+1149,22.6,14.57,8.32,-11.29,1.105,1.936,2.001,0.034,17.58,0.061,10.92,18.93,0.16,101206,ABSL Frontline Equity Fund - Regular - Growth,Aditya Birla Sun Life MF,Equity
+1149,7.91,25.8,15.17,-35.45,0.055,0.093,0.223,-0.06,4.52,-0.021,22.98,29.23,0.493,101207,ABSL Small Cap Fund - Regular - Growth,Aditya Birla Sun Life MF,Equity
+1149,6.28,0.51,0.25,-0.16,-0.44,-0.907,38.688,0.001,-0.22,0.002,-0.15,12.55,-0.681,101208,ABSL Liquid Fund - Regular - Growth,Aditya Birla Sun Life MF,Debt
+1149,17.26,12.84,7.31,-10.86,0.838,1.472,1.589,-0.002,12.0,0.04,8.75,17.7,0.039,102885,UTI Nifty 50 Index Fund - Regular - Growth,UTI Mutual Fund,Equity
+1149,0.88,18.13,10.75,-28.0,-0.31,-0.523,0.031,-0.061,-3.96,-0.051,2.29,22.36,-0.293,102886,UTI Mid Cap Fund - Regular - Growth,UTI Mutual Fund,Equity
+1149,16.47,15.76,8.97,-21.29,0.633,1.112,0.774,0.04,11.33,0.027,3.62,19.86,-0.229,102887,UTI Flexi Cap Fund - Regular - Growth,UTI Mutual Fund,Equity
+1149,23.14,14.15,8.27,-17.41,1.176,2.011,1.329,0.036,18.01,0.006,16.97,19.04,0.453,118632,Nippon India Large Cap Fund - Regular - Growth,Nippon India MF,Equity
+1149,16.04,14.0,7.82,-18.63,0.681,1.219,0.861,0.013,10.35,0.029,1.13,18.37,-0.383,118633,Nippon India Large Cap Fund - Direct - Growth,Nippon India MF,Equity
+1149,15.85,25.24,15.17,-23.34,0.37,0.616,0.679,0.009,13.04,0.08,20.37,27.96,0.452,118634,Nippon India Small Cap Fund - Regular - Growth,Nippon India MF,Equity
+1149,15.6,12.98,7.59,-11.51,0.701,1.2,1.356,-0.014,9.77,0.016,4.61,17.86,-0.205,118635,Nippon India ETF Nifty 50 BeES,Nippon India MF,Equity
+1149,5.05,3.99,2.32,-8.32,-0.363,-0.624,0.608,-0.008,-1.33,-0.003,-4.13,13.18,-0.953,118636,Nippon India Gilt Securities Fund - Regular - Growth,Nippon India MF,Debt
+1149,6.29,13.95,8.17,-14.4,-0.015,-0.026,0.437,-0.02,0.59,-0.006,4.33,18.76,-0.22,119092,Axis Bluechip Fund - Regular - Growth,Axis Mutual Fund,Equity
+1149,7.61,13.98,8.2,-21.75,0.08,0.136,0.35,-0.008,2.13,0.042,-1.74,18.18,-0.539,119093,Axis Bluechip Fund - Direct - Growth,Axis Mutual Fund,Equity
+1149,27.2,19.41,11.37,-20.96,1.067,1.821,1.298,-0.06,22.75,-0.032,20.42,23.03,0.51,119094,Axis Midcap Fund - Regular - Growth,Axis Mutual Fund,Equity
+1149,1.06,25.07,14.86,-51.68,-0.217,-0.366,0.02,0.013,-1.74,0.045,9.51,27.31,0.054,119095,Axis Small Cap Fund - Regular - Growth,Axis Mutual Fund,Equity
+1149,5.62,3.97,2.39,-4.33,-0.223,-0.371,1.297,0.012,-0.69,0.023,0.7,12.9,-0.582,119120,SBI Magnum Gilt Fund - Regular Plan - Growth,SBI Mutual Fund,Debt
+1149,24.82,13.74,7.76,-15.01,1.333,2.361,1.653,-0.056,19.23,-0.078,9.65,19.24,0.031,119551,SBI Bluechip Fund - Regular Plan - Growth,SBI Mutual Fund,Equity
+1149,21.19,13.94,8.25,-11.8,1.054,1.779,1.795,-0.02,15.28,-0.072,28.67,19.49,1.009,119552,SBI Bluechip Fund - Direct Plan - Growth,SBI Mutual Fund,Equity
+1149,31.55,25.14,14.19,-28.71,0.997,1.766,1.099,0.074,29.15,0.108,37.08,26.97,1.097,119598,SBI Small Cap Fund - Regular Plan - Growth,SBI Mutual Fund,Equity
+1149,2.41,24.95,15.12,-52.57,-0.164,-0.271,0.046,0.008,-1.26,-0.048,2.13,28.67,-0.233,119599,SBI Small Cap Fund - Direct Plan - Growth,SBI Mutual Fund,Equity
+1149,17.96,13.88,8.28,-13.9,0.825,1.384,1.292,-0.004,12.69,0.031,17.35,18.72,0.492,120503,ICICI Pru Bluechip Fund - Regular - Growth,ICICI Prudential MF,Equity
+1149,22.7,14.36,8.17,-12.59,1.128,1.984,1.804,0.017,17.23,-0.046,20.87,19.51,0.619,120504,ICICI Pru Bluechip Fund - Direct - Growth,ICICI Prudential MF,Equity
+1149,32.09,19.29,11.22,-18.19,1.327,2.281,1.764,-0.017,27.4,-0.053,32.61,23.4,1.015,120505,ICICI Pru Midcap Fund - Regular - Growth,ICICI Prudential MF,Equity
+1149,16.43,15.23,9.02,-19.83,0.652,1.101,0.829,0.048,11.5,0.096,5.14,19.01,-0.129,120506,ICICI Pru Value Discovery Fund - Regular - Growth,ICICI Prudential MF,Equity
+1149,6.96,0.49,0.23,-0.1,0.939,1.994,71.256,-0.001,0.47,-0.001,0.39,12.58,-0.638,120507,ICICI Pru Liquid Fund - Regular - Growth,ICICI Prudential MF,Debt
+1149,12.94,13.46,7.72,-17.57,0.478,0.835,0.736,0.042,7.74,0.031,9.13,18.49,0.053,120841,Kotak Bluechip Fund - Regular - Growth,Kotak Mahindra MF,Equity
+1149,6.06,17.89,10.91,-24.0,-0.025,-0.04,0.252,0.001,1.68,-0.028,-3.32,22.15,-0.54,120842,Kotak Emerging Equity Fund - Regular - Growth,Kotak Mahindra MF,Equity
+1149,29.17,15.89,8.78,-12.97,1.427,2.581,2.248,-0.009,24.78,-0.007,24.67,20.5,0.79,120843,Kotak Flexicap Fund - Regular - Growth,Kotak Mahindra MF,Equity
+1149,6.66,0.51,0.24,-0.12,0.31,0.657,57.263,-0.0,0.17,0.0,0.28,12.56,-0.646,120844,Kotak Liquid Fund - Regular - Growth,Kotak Mahindra MF,Debt
+1149,18.27,14.67,8.55,-15.2,0.802,1.376,1.202,-0.005,13.05,0.014,9.81,19.31,0.079,125497,HDFC Top 100 Fund - Direct Plan - Growth,HDFC Mutual Fund,Equity
+1149,11.01,18.35,10.84,-21.12,0.246,0.416,0.521,-0.019,6.18,-0.074,0.53,22.82,-0.372,125498,HDFC Mid-Cap Opportunities Fund - Direct - Growth,HDFC Mutual Fund,Equity
+1149,29.2,14.19,8.62,-11.27,1.599,2.634,2.592,-0.028,24.43,-0.045,18.34,19.46,0.491,148567,Mirae Asset Large Cap Fund - Regular - Growth,Mirae Asset MF,Equity
+1149,21.23,15.43,8.75,-15.27,0.955,1.683,1.39,0.0,16.6,0.02,23.79,19.73,0.788,148568,Mirae Asset Emerging Bluechip Fund - Regular - Growth,Mirae Asset MF,Equity
+1149,30.43,17.67,10.17,-16.4,1.354,2.354,1.856,-0.01,26.18,0.033,24.31,21.62,0.748,148569,Mirae Asset Tax Saver Fund - Regular - Growth,Mirae Asset MF,Equity
+1149,13.11,14.35,8.74,-14.11,0.46,0.756,0.929,0.015,7.63,0.023,1.9,18.98,-0.332,149322,DSP Top 100 Equity Fund - Regular - Growth,DSP Mutual Fund,Equity
+1149,28.4,17.75,10.71,-17.25,1.234,2.044,1.646,0.003,23.96,-0.025,15.98,21.81,0.338,149323,DSP Midcap Fund - Regular - Growth,DSP Mutual Fund,Equity
+1149,31.3,24.84,14.57,-31.17,0.998,1.703,1.004,0.133,29.17,0.099,28.73,26.96,0.785,149324,DSP Small Cap Fund - Regular - Growth,DSP Mutual Fund,Equity

@@ -1,0 +1,4 @@
+model,accuracy_pct,balanced_accuracy_pct
+Baseline (most common grade),40.0,20.0
+Logistic regression,87.5,82.5
+Random forest,97.5,98.8

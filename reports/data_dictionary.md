@@ -2,7 +2,7 @@
 
 ## Overview
 - **Database:** `bluestock_mf.db` (SQLite, schema defined in `sql/schema.sql`, rebuilt via `scripts/load_db.py`)
-- **Total Tables:** `11` (`2` dimension tables, `6` core fact tables, `3` supporting fact tables)
+- **Total Tables:** `14`: `11` from the schema (`2` dimension tables, `6` core fact tables, `3` supporting fact tables) and `3` analysis tables written by the metric scripts
 - **Cleaned CSVs:** `data/processed/` (`10` cleaned CSVs)
 - **Source References:** Public mutual fund and market datasets (AMFI India, `mfapi.in`, NSE/BSE indices, AMFI monthly notes). Note: `08_investor_transactions.csv` (`fact_transactions`) is **synthetically generated** investor transaction data for analytical demonstration.
 
@@ -131,13 +131,40 @@
 
 ---
 
+## 10. Result files (`data/processed/`)
+| File | Contents |
+| :--- | :--- |
+| `scheme_metrics_day4.csv` | Full-window CAGR, volatility, Sharpe, Sortino, Calmar and drawdown per scheme (also a SQLite table) |
+| `returns_computed.csv` | Daily return per scheme and date, as a fraction |
+| `cagr_report.csv` | One-year, three-year and full-window CAGR (%), at 252 trading days a year. Five-year is empty: the data has 1,150 days |
+| `sharpe_values.csv`, `sortino_values.csv` | Risk-adjusted ratios, risk-free rate 6.5% |
+| `alpha_beta.csv` | OLS on Nifty 100: beta, alpha (intercept × 252, %), R-squared, p-value and tracking error (%) |
+| `scheme_code_check.csv` | Each scheme code with its name in the dataset, the name on mfapi.in, and whether they match |
+| `max_drawdown.csv` | Deepest fall from a peak (%), with peak and trough dates |
+| `fund_scorecard.csv` | Composite score out of 100 and rank: 30% three-year return, 25% Sharpe, 20% alpha, 15% expense ratio, 10% drawdown |
+| `var_cvar_report.csv` | One-day 95% VaR and CVaR per scheme, as fractions |
+| `cohort_analysis.csv` | By first transaction year: SIP investors, average SIP, SIP total, total invested (SIP plus lumpsum) and most-used scheme |
+| `cohort_retention_matrix.csv`, `sip_behavior_summary.csv` | Monthly retention and SIP behaviour by age and city tier |
+| `sip_continuity.csv` | Average days between SIPs for investors with six or more; above 35 days is `at-risk` |
+| `sector_hhi.csv` | Sum of squared sector weights per equity scheme |
+| `anomalies.csv` | Daily returns more than 3.5 robust standard deviations from the median |
+| `monte_carlo_summary.csv`, `optimal_portfolios.csv`, `risk_model_results.csv` | Projection, optimisation and risk-grade model results |
+
+---
+
 ## Data Quality & Assumptions
 1. **Business-day forward-fill (`fact_nav`):** `02_nav_history.csv` is reindexed to a full business-day calendar (`freq="B"`, `2022-01-03` to `2026-05-29`) and missing NAVs (holidays) are forward-filled (`ffill()`). `daily_return_pct` has `40` expected `NULL`s (one per scheme on its first date).
 2. **Expected `NULL`s in `fact_sip_industry`:** `yoy_growth_pct` contains `12` expected `NULL`s for `2022-01` through `2022-12`, where prior-year baseline data is unavailable.
-3. **`mfapi.in` AMFI code mismatch (real-world data quality finding):** Several AMFI codes listed in the capstone PDF map to different schemes on the live `mfapi.in` API than their PDF labels:
-   - `125497`: PDF label *HDFC Top 100 Direct* vs live API *SBI SMALL CAP FUND - Direct Plan - Growth*
-   - `119551`: PDF label *SBI Bluechip* vs live API *Aditya Birla Sun Life Banking & PSU Debt Fund - Direct Plan - IDCW-Re-investment*
-   - `120503`: PDF label *ICICI Bluechip* vs live API *Axis ELSS- Tax Saver Fund - Direct Plan - Growth Option*
-   - `119092`: PDF label *Axis Bluechip* vs live API *HDFC Money Market Fund - Direct Plan - Growth Option*
-   - `120841`: PDF label *Kotak Bluechip* vs live API *Quant Mid Cap Fund - Direct Plan - Growth Option*
-   - *Mitigation:* Core analytics in `bluestock_mf.db` strictly use the provided CSVs (`01_fund_master.csv`–`10_benchmark_indices.csv`) to keep scheme metadata and NAV histories internally consistent; live API pulls are archived separately in `data/raw/`.
+3. **Scheme codes are not real identifiers.** `scripts/live_nav_fetch.py` compares all 40 codes in `dim_fund` with the fund mfapi.in returns (`scheme_code_check.csv`): 32 belong to a different fund, 6 do not exist, 1 is the right fund but the other plan, and 1 matches. The codes are safe as keys inside this dataset but must not be used to join real AMFI data.
+4. **Codes in the project brief.** Expected fund, fund returned, and the correct code:
+
+   | Code in brief | Expected | Returned by mfapi.in | Correct code |
+   | :--- | :--- | :--- | :--- |
+   | `125497` | HDFC Top 100 Direct | SBI Small Cap, Direct | `119018` |
+   | `119551` | SBI Bluechip | ABSL Banking & PSU Debt, Direct | `103504` |
+   | `120503` | ICICI Bluechip | Axis ELSS Tax Saver, Direct | `108466` |
+   | `118632` | Nippon Large Cap | Nippon India Large Cap, Direct plan | `106235` |
+   | `119092` | Axis Bluechip | HDFC Money Market, Direct | `112277` |
+   | `120841` | Kotak Bluechip | Quant Mid Cap, Direct | `114458` |
+
+   Most of these funds have since been renamed from Bluechip or Top 100 to Large Cap. No ranking uses live data.

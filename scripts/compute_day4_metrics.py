@@ -9,8 +9,7 @@ DATA_DIR = Path("../data/processed") if Path("../data/processed").exists() else 
 DB_PATH = Path("../bluestock_mf.db") if Path("../bluestock_mf.db").exists() else Path("bluestock_mf.db")
 
 TRADING_DAYS = 252
-RF_ANNUAL = 0.065  # 6.5% risk-free rate (approx. India 91-day T-bill)
-RF_DAILY = (1 + RF_ANNUAL) ** (1 / TRADING_DAYS) - 1
+RF_ANNUAL = 0.065  # 6.5% risk-free rate (RBI repo rate proxy, from the project brief)
 
 nav_df = pd.read_csv(DATA_DIR / "clean_nav.csv", parse_dates=["date"])
 fund_master = pd.read_csv(DATA_DIR / "clean_fund_master.csv")
@@ -26,7 +25,7 @@ nifty = (
 nifty["bench_ret"] = nifty["close_value"].pct_change()
 
 
-def compute_scheme_metrics(grp: pd.DataFrame, bench: pd.DataFrame, rf_ann=RF_ANNUAL, rf_daily=RF_DAILY):
+def compute_scheme_metrics(grp: pd.DataFrame, bench: pd.DataFrame, rf_ann=RF_ANNUAL):
     g = grp.sort_values("date").set_index("date").copy()
     g["ret"] = g["nav"].pct_change()
     g = g.dropna(subset=["ret"])
@@ -39,8 +38,8 @@ def compute_scheme_metrics(grp: pd.DataFrame, bench: pd.DataFrame, rf_ann=RF_ANN
     vol_ann = g["ret"].std() * np.sqrt(TRADING_DAYS)
 
     # Downside Deviation & Drawdown
-    downside = g.loc[g["ret"] < rf_daily, "ret"] - rf_daily
-    downside_dev = np.sqrt((downside ** 2).mean()) * np.sqrt(TRADING_DAYS) if len(downside) > 0 else np.nan
+    # As the brief defines it: standard deviation of negative-return days only
+    downside_dev = g.loc[g["ret"] < 0, "ret"].std() * np.sqrt(TRADING_DAYS)
 
     cum_max = g["nav"].cummax()
     drawdown = (g["nav"] - cum_max) / cum_max

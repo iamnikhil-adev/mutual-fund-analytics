@@ -44,8 +44,8 @@ y = np.arange(len(lead_df))
 height = 0.38
 
 fig, ax = plt.subplots(figsize=(12, 8.5))
-ax.barh(y - height / 2, lead_df["sharpe_ratio"], height, label="Sharpe Ratio", color="#1f77b4")
-ax.barh(y + height / 2, lead_df["sortino_ratio"], height, label="Sortino Ratio", color="#ff7f0e", alpha=0.85)
+ax.barh(y - height / 2, lead_df["sharpe_ratio"], height, label="Sharpe Ratio", color="#5B3FD6")
+ax.barh(y + height / 2, lead_df["sortino_ratio"], height, label="Sortino Ratio", color="#F97316", alpha=0.85)
 ax.axvline(0, color="black", linewidth=0.9, linestyle="--")
 
 ax.set_yticks(y)
@@ -67,7 +67,7 @@ for cat, marker in [("Equity", "o"), ("Debt", "s")]:
         sub["volatility_ann_pct"],
         sub["cagr_pct"],
         c=sub["sharpe_ratio"],
-        cmap="RdYlGn",
+        cmap="PuOr_r",
         vmin=-0.6,
         vmax=1.6,
         s=110,
@@ -79,9 +79,11 @@ for cat, marker in [("Equity", "o"), ("Debt", "s")]:
     )
 
 # Annotate top 3 Sharpe & steepest drawdown outliers
-for _, r in metrics_df.sort_values("sharpe_ratio", ascending=False).head(3).iterrows():
+# The top two sit at almost the same CAGR, so the first label goes left and the second below.
+offsets = [((-8, 4), "right"), ((-4, -16), "center"), ((-8, 6), "right")]
+for (xytext, ha), (_, r) in zip(offsets, metrics_df.sort_values("sharpe_ratio", ascending=False).head(3).iterrows()):
     ax.annotate(r["short_name"], (r["volatility_ann_pct"], r["cagr_pct"]),
-                xytext=(6, 4), textcoords="offset points", fontsize=8.5, fontweight="bold")
+                xytext=xytext, ha=ha, textcoords="offset points", fontsize=8.5, fontweight="bold")
 
 cbar = plt.colorbar(sc, ax=ax)
 cbar.set_label("Sharpe Ratio")

@@ -1,0 +1,4 @@
+portfolio,return_pct,risk_pct,sharpe,Mirae Asset Large Cap Fund,HDFC Mid-Cap Opportunities Fund,ICICI Pru Midcap Fund,Kotak Flexicap Fund,Axis Midcap Fund
+Minimum risk,27.33,7.63,2.73,29.7,15.92,16.74,23.23,14.42
+Best Sharpe,27.37,7.64,2.73,29.39,15.89,18.21,23.26,13.25
+Equal weight,27.33,7.91,2.63,20.0,20.0,20.0,20.0,20.0

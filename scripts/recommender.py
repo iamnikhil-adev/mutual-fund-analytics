@@ -6,10 +6,11 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data" / "processed"
 
+# A fund is never offered to an investor whose appetite is below its risk grade.
 RISK_MAP = {
     "low": ["Low", "Low to Moderate"],
-    "moderate": ["Moderate", "Moderately High"],
-    "high": ["High", "Very High"],
+    "moderate": ["Moderate"],
+    "high": ["Moderately High", "High", "Very High"],
 }
 
 
@@ -31,7 +32,7 @@ def recommend_funds(risk_appetite: str, top_n: int = 3) -> pd.DataFrame:
 
     filtered = df[df[risk_col].astype(str).isin(RISK_MAP[key])].copy()
     if filtered.empty:
-        filtered = df.copy()
+        raise ValueError(f"No schemes carry a risk grade that matches '{risk_appetite}'.")
 
     cols = [c for c in ["amfi_code", "scheme_name", "fund_house", "category", risk_col, sharpe_col, "expense_ratio_pct"] if c in filtered.columns]
     return filtered.sort_values(sharpe_col, ascending=False)[cols].head(top_n).reset_index(drop=True)
@@ -46,6 +47,9 @@ def main() -> None:
     recs = recommend_funds(args.risk, args.top_n)
     print(f"\n=== Top {args.top_n} Recommended Funds ({args.risk} Risk) ===")
     print(recs.to_string(index=False))
+    below = recs[recs["sharpe_ratio"] < 0]
+    if not below.empty:
+        print("\nWarning: returned less than the 6.5% risk-free rate: " + ", ".join(below["scheme_name"]))
 
 
 if __name__ == "__main__":

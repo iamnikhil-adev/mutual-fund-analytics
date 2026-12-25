@@ -1,0 +1,23 @@
+name: Weekday NAV fetch
+on:
+  schedule:
+    - cron: "30 14 * * 1-5" # 8:00 PM in India
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - run: pip install pandas requests
+      - run: python scripts/live_nav_fetch.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: live-nav
+          path: data/raw/mfapi_*.csv
+          retention-days: 30

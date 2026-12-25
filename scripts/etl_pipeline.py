@@ -16,6 +16,7 @@ PIPELINE_STEPS = [
     ("Clean NAV", SCRIPTS_DIR / "clean_nav.py"),
     ("Clean Performance", SCRIPTS_DIR / "clean_performance.py"),
     ("Clean Transactions", SCRIPTS_DIR / "clean_transactions.py"),
+    ("Clean Reference Data", SCRIPTS_DIR / "clean_reference_data.py"),
     ("Load SQLite DB", SCRIPTS_DIR / "load_db.py"),
 ]
 

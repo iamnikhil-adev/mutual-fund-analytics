@@ -1,6 +1,6 @@
 # Bluestock Mutual Fund Analytics - Final Report (15-20 Page Target)
 
-1. **Executive Summary (Pages 1-2)** - Industry context (Rs. 81L Cr AUM, Rs. 31,002 Cr SIP peak, 26.12 Cr folios), ETL/SQLite/Power BI architecture, top Moderate-risk picks (Mirae Asset Large Cap, Kotak Flexicap, SBI Bluechip).
+1. **Executive Summary (Pages 1-2)** - Industry context (Rs. 81L Cr AUM, Rs. 31,002 Cr SIP peak, 26.12 Cr folios), ETL/SQLite/Power BI architecture, top Moderate-risk picks (Mirae Asset Large Cap, SBI Bluechip, Nippon India Large Cap).
 2. **Data Sources & Schema (Pages 3-4)** - 10 AMFI/NAV/SIP/transaction/holding datasets + `mfapi.in` feeds; SQLite star schema (`sql/schema.sql`) and `reports/data_dictionary.md`.
 3. **ETL Pipeline & Quality Controls (Pages 5-6)** - `scripts/etl_pipeline.py`, `pathlib.Path`, business-day reindexing + `ffill()`, `*.db` excluded from Git.
 4. **EDA Findings (Pages 7-10)** - Embed `reports/charts/01_*.png` through `15_*.png` and `notebooks/03_eda_analysis.ipynb` takeaways.

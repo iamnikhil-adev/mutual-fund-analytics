@@ -56,7 +56,7 @@ plt.rcParams.update({
     "ytick.labelsize": 9.5,
     "legend.fontsize": 9,
 })
-sns.set_theme(style="whitegrid", palette="tab10")
+sns.set_theme(style="whitegrid", palette=["#5B3FD6", "#F97316", "#0F9D8A", "#C026D3", "#A78BFA", "#8A6D3B", "#1F1147", "#FDBA74", "#5EEAD4", "#94A3B8"])
 
 DATA_DIR = Path("../data/processed")
 if not DATA_DIR.exists():
@@ -69,8 +69,8 @@ CHART_DIR.mkdir(parents=True, exist_ok=True)
 
 DB_PATH = Path("../bluestock_mf.db") if Path("../bluestock_mf.db").exists() else Path("bluestock_mf.db")
 conn = sqlite3.connect(DB_PATH)
-print(f"Connected to SQLite DB: {DB_PATH.resolve()}")
-print(f"Charts will be saved to: {CHART_DIR.resolve()}")"""
+print(f"Connected to SQLite DB: {DB_PATH.name}")
+print(f"Charts will be saved to: {CHART_DIR.as_posix()}")"""
     ),
     code_cell(
         """# Load all cleaned datasets from data/processed/
@@ -99,15 +99,15 @@ nav_sorted["nav_indexed"] = nav_sorted.groupby("amfi_code")["nav"].transform(lam
 
 fig, ax = plt.subplots(figsize=(13, 6))
 for code, grp in nav_sorted.groupby("amfi_code"):
-    ax.plot(grp["date"], grp["nav_indexed"], alpha=0.35, linewidth=1.0, color="#1f77b4")
+    ax.plot(grp["date"], grp["nav_indexed"], alpha=0.35, linewidth=1.0, color="#5B3FD6")
 
 # Plot equal-weighted average across all 40 schemes
 avg_nav = nav_sorted.groupby("date")["nav_indexed"].mean()
-ax.plot(avg_nav.index, avg_nav.values, color="#d62728", linewidth=2.4, label="40-Scheme Equal-Weighted Mean")
+ax.plot(avg_nav.index, avg_nav.values, color="#F97316", linewidth=2.4, label="40-Scheme Equal-Weighted Mean")
 
 # Highlight 2023 Bull Run & 2024 Market Corrections
-ax.axvspan(pd.Timestamp("2023-04-01"), pd.Timestamp("2023-12-31"), color="#2ca02c", alpha=0.12, label="2023 Bull Run")
-ax.axvspan(pd.Timestamp("2024-10-01"), pd.Timestamp("2024-12-31"), color="#ff7f0e", alpha=0.15, label="2024 Market Correction")
+ax.axvspan(pd.Timestamp("2023-04-01"), pd.Timestamp("2023-12-31"), color="#0F9D8A", alpha=0.12, label="2023 Bull Run")
+ax.axvspan(pd.Timestamp("2024-10-01"), pd.Timestamp("2024-12-31"), color="#F97316", alpha=0.15, label="2024 Market Correction")
 
 ax.set_title("Daily Indexed NAV Trends Across All 40 Schemes (2022–2026, Base = 100)")
 ax.set_xlabel("Date")
@@ -116,6 +116,16 @@ ax.legend(loc="upper left", frameon=True)
 plt.tight_layout()
 plt.savefig(CHART_DIR / "01_nav_trends_all_schemes.png", bbox_inches="tight")
 plt.show()"""
+    ),
+    code_cell(
+        """# Interactive version (weekly values keep the notebook light)
+weekly = nav_sorted.merge(fund_master[["amfi_code", "scheme_name"]], on="amfi_code")
+weekly = weekly[weekly["date"].dt.day_of_week == 4]
+fig = px.line(weekly, x="date", y="nav_indexed", color="scheme_name", title="Indexed NAV of all 40 schemes (start = 100): click a name to hide or show it")
+fig.add_vrect(x0="2023-04-01", x1="2023-12-31", fillcolor="#0F9D8A", opacity=0.12, line_width=0, annotation_text="2023 bull run")
+fig.add_vrect(x0="2024-10-01", x1="2024-12-31", fillcolor="#F97316", opacity=0.15, line_width=0, annotation_text="2024 correction")
+fig.update_layout(template="plotly_white", height=560, xaxis_title="", yaxis_title="Indexed NAV")
+fig.show()"""
     ),
     code_cell(
         """# Chart 2: Category-average indexed NAV vs NIFTY 50 benchmark
@@ -158,7 +168,7 @@ sns.barplot(
     y="aum_lakh_crore",
     hue="year",
     order=top_houses,
-    palette="viridis",
+    palette=["#DDD6FE", "#A78BFA", "#5B3FD6", "#F97316"],
     ax=ax,
 )
 ax.set_title("AUM Growth by Fund House (2022–2025) — SBI Mutual Fund Leads at ₹12.5L Cr")
@@ -169,10 +179,10 @@ ax.annotate(
     "SBI MF: ₹12.5L Cr\\n(2025 Peak)",
     xy=(0.25, 12.5),
     xytext=(1.1, 10.5),
-    arrowprops=dict(arrowstyle="->", color="crimson", lw=1.5),
+    arrowprops=dict(arrowstyle="->", color="#C2410C", lw=1.5),
     fontsize=10,
     fontweight="bold",
-    color="crimson",
+    color="#C2410C",
 )
 ax.set_ylim(0, 14.2)
 ax.legend(title="Year", frameon=True)
@@ -184,7 +194,7 @@ plt.show()"""
         """# Chart 4: 2025 AUM & Scheme Count Comparison
 aum_2025 = aum_annual[aum_annual["year"] == 2025].sort_values("aum_lakh_crore", ascending=True)
 fig, ax = plt.subplots(figsize=(11, 5.5))
-bars = ax.barh(aum_2025["fund_house"], aum_2025["aum_lakh_crore"], color="#2b5c8f")
+bars = ax.barh(aum_2025["fund_house"], aum_2025["aum_lakh_crore"], color="#5B3FD6")
 for bar, schemes in zip(bars, aum_2025["num_schemes"]):
     ax.text(
         bar.get_width() + 0.15,
@@ -225,23 +235,23 @@ fig_sip.add_annotation(
     arrowhead=2,
     ax=-80,
     ay=-40,
-    font=dict(color="crimson", size=12),
+    font=dict(color="#C2410C", size=12),
 )
 fig_sip.update_layout(template="plotly_white", height=450)
 fig_sip.show()
 
 # High-res Matplotlib PNG export for report/slides
 fig, ax = plt.subplots(figsize=(12, 5))
-ax.plot(sip_sorted["month"], sip_sorted["sip_inflow_crore"], marker="o", markersize=4, linewidth=2.2, color="#1f77b4")
-ax.fill_between(sip_sorted["month"], sip_sorted["sip_inflow_crore"], alpha=0.12, color="#1f77b4")
+ax.plot(sip_sorted["month"], sip_sorted["sip_inflow_crore"], marker="o", markersize=4, linewidth=2.2, color="#5B3FD6")
+ax.fill_between(sip_sorted["month"], sip_sorted["sip_inflow_crore"], alpha=0.12, color="#5B3FD6")
 ax.annotate(
     f"All-Time High:\\n₹{peak_row['sip_inflow_crore']:,.0f} Cr (Dec 2025)",
     xy=(peak_row["month"], peak_row["sip_inflow_crore"]),
     xytext=(peak_row["month"] - pd.Timedelta(days=380), peak_row["sip_inflow_crore"] - 1000),
-    arrowprops=dict(arrowstyle="->", color="crimson", lw=1.5),
+    arrowprops=dict(arrowstyle="->", color="#C2410C", lw=1.5),
     fontsize=10,
     fontweight="bold",
-    color="crimson",
+    color="#C2410C",
 )
 ax.set_ylim(0, 34500)
 ax.set_title("Monthly SIP Inflows (Jan 2022 – Dec 2025)")
@@ -255,13 +265,13 @@ plt.show()"""
     code_cell(
         """# Chart 6: Active SIP Accounts & YoY Growth
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13, 4.8))
-ax1.plot(sip_sorted["month"], sip_sorted["active_sip_accounts_crore"], color="#2ca02c", linewidth=2.2)
+ax1.plot(sip_sorted["month"], sip_sorted["active_sip_accounts_crore"], color="#0F9D8A", linewidth=2.2)
 ax1.set_title("Active SIP Accounts (Crore)")
 ax1.set_xlabel("Month")
 ax1.set_ylabel("Accounts (Crore)")
 
 yoy_valid = sip_sorted.dropna(subset=["yoy_growth_pct"])
-ax2.bar(yoy_valid["month"], yoy_valid["yoy_growth_pct"], width=22, color="#ff7f0e", alpha=0.85)
+ax2.bar(yoy_valid["month"], yoy_valid["yoy_growth_pct"], width=22, color="#F97316", alpha=0.85)
 ax2.set_title("SIP Inflow YoY Growth (%)")
 ax2.set_xlabel("Month")
 ax2.set_ylabel("YoY Growth (%)")
@@ -284,7 +294,7 @@ cat_pivot.columns = [c.strftime("%b %Y") for c in cat_pivot.columns]
 fig, ax = plt.subplots(figsize=(14, 6))
 sns.heatmap(
     cat_pivot,
-    cmap="RdYlGn",
+    cmap="Purples",
     center=0,
     annot=True,
     fmt=".0f",
@@ -313,10 +323,10 @@ ax.pie(
     labels=age_counts.index,
     autopct="%1.1f%%",
     startangle=140,
-    colors=sns.color_palette("Set2", len(age_counts)),
+    colors=["#DDD6FE", "#A78BFA", "#FB923C", "#FED7AA", "#5EEAD4"],
     wedgeprops={"edgecolor": "white", "linewidth": 1.2},
 )
-ax.set_title("Investor Distribution by Age Group")
+ax.set_title("Transactions by Age Group")
 plt.tight_layout()
 plt.savefig(CHART_DIR / "08_investor_age_distribution_pie.png", bbox_inches="tight")
 plt.show()"""
@@ -327,7 +337,7 @@ sip_tx = tx_df[tx_df["transaction_type"] == "SIP"].copy()
 age_order = sorted(sip_tx["age_group"].dropna().unique())
 
 fig, ax = plt.subplots(figsize=(10, 5.5))
-sns.boxplot(data=sip_tx, x="age_group", y="amount_inr", order=age_order, palette="coolwarm", showfliers=False, ax=ax)
+sns.boxplot(data=sip_tx, x="age_group", y="amount_inr", order=age_order, hue="age_group", hue_order=age_order, legend=False, palette="Purples", showfliers=False, ax=ax)
 ax.set_title("SIP Transaction Amount Distribution by Age Group (Outliers Hidden)")
 ax.set_xlabel("Age Group")
 ax.set_ylabel("SIP Amount (₹)")
@@ -340,7 +350,7 @@ plt.show()"""
         """# Chart 10: Gender Split
 gender_counts = tx_df["gender"].value_counts()
 fig, ax = plt.subplots(figsize=(7, 5))
-bars = ax.bar(gender_counts.index, gender_counts.values, color=["#1f77b4", "#e377c2", "#7f7f7f"][:len(gender_counts)])
+bars = ax.bar(gender_counts.index, gender_counts.values, color=["#5B3FD6", "#F97316", "#7f7f7f"][:len(gender_counts)])
 for bar in bars:
     pct = (bar.get_height() / len(tx_df)) * 100
     ax.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + bar.get_height() * 0.015, f"{pct:.1f}%", ha="center", fontweight="bold")
@@ -367,7 +377,7 @@ state_sip = (
 )
 
 fig, ax = plt.subplots(figsize=(10, 6))
-bars = ax.barh(state_sip.index, state_sip.values, color="#2b5c8f")
+bars = ax.barh(state_sip.index, state_sip.values, color="#5B3FD6")
 for bar in bars:
     ax.text(bar.get_width() + 0.5, bar.get_y() + bar.get_height() / 2, f"₹{bar.get_width():,.1f}L", va="center", fontsize=9)
 ax.set_xlim(0, state_sip.max() * 1.18)
@@ -386,7 +396,7 @@ ax.pie(
     labels=tier_counts.index,
     autopct="%1.1f%%",
     startangle=90,
-    colors=["#1f77b4", "#ff7f0e"],
+    colors=["#A78BFA", "#FB923C"],
     wedgeprops={"edgecolor": "white", "linewidth": 1.5},
 )
 ax.set_title("Transaction Share: T30 vs. B30 Cities")
@@ -424,7 +434,7 @@ fig_folio.show()
 
 # PNG export
 fig, ax = plt.subplots(figsize=(12, 5))
-ax.plot(folio_sorted["month"], folio_sorted["total_folios_crore"], color="#9467bd", linewidth=2.4, marker="o", markersize=4)
+ax.plot(folio_sorted["month"], folio_sorted["total_folios_crore"], color="#8B5CF6", linewidth=2.4, marker="o", markersize=4)
 ax.set_title("Industry Folio Count Growth (13.26 Cr in Jan 2022 → 26.12 Cr in Dec 2025)")
 ax.set_xlabel("Month")
 ax.set_ylabel("Total Folios (Crore)")
@@ -446,7 +456,7 @@ ret_pivot = nav_top10.pivot(index="date", columns="short_name", values="daily_re
 corr_matrix = ret_pivot.corr()
 
 fig, ax = plt.subplots(figsize=(11, 8.5))
-sns.heatmap(corr_matrix, annot=True, fmt=".2f", cmap="coolwarm", center=0, linewidths=0.5, ax=ax)
+sns.heatmap(corr_matrix, annot=True, fmt=".2f", cmap="PuOr_r", center=0, linewidths=0.5, ax=ax)
 ax.set_title("Pairwise Daily Return Correlation Matrix (Top 10 Funds by AUM)")
 plt.xticks(rotation=35, ha="right")
 plt.tight_layout()
@@ -472,6 +482,7 @@ fig, ax = plt.subplots(figsize=(8, 7))
 wedges, texts, autotexts = ax.pie(
     top_sectors.values,
     labels=top_sectors.index,
+    colors=["#A78BFA", "#FB923C", "#5EEAD4", "#F0ABFC", "#C4B5FD", "#FED7AA", "#99F6E4", "#E9D5FF", "#CBD5E1"],
     autopct="%1.1f%%",
     startangle=140,
     pctdistance=0.8,
@@ -507,16 +518,16 @@ plt.show()"""
     ),
     md_cell(
         """## 11. 10 Key EDA Findings
-1. **Sustained NAV Compounding:** Across all 40 schemes, indexed NAVs expanded steadily from 2022 to 2026, with a pronounced acceleration during the **2023 bull run** followed by brief **2024 market corrections** (see `01_nav_trends_all_schemes.png`).
+1. **Growth With a Wide Spread:** The average scheme roughly doubled between January 2022 and May 2026. Equity schemes gained about **21.7% in 2023** and a slower **15.0% in 2024**, and results differ widely between schemes (see `01_nav_trends_all_schemes.png`).
 2. **Benchmark Divergence & Data Check:** Equity fund categories climbed steadily through 2022–2026, whereas the `NIFTY50` series in `clean_benchmark_indices.csv` peaks in mid-2024 (~160 indexed) before reverting toward ~105 by 2026—warranting a data-quality check on post-2024 benchmark values (see `02_nav_vs_nifty50.png`).
 3. **SBI Mutual Fund Dominance:** **SBI Mutual Fund** maintained the largest AUM among all fund houses from 2022 to 2025, reaching **₹12.5L Cr** in 2025 (see `03_aum_growth_by_fund_house.png`).
 4. **Record SIP Momentum:** Monthly SIP inflows more than doubled from Jan 2022 to an all-time high of **₹31,002 Cr in Dec 2025** (see `05_monthly_sip_inflows.png`).
 5. **Expanding Retail Participation:** Active SIP accounts grew in tandem with positive YoY inflow growth throughout 2022–2025 (see `06_sip_yoy_growth_and_accounts.png`).
 6. **Cyclical Equity Category Flows:** Excluding high-volume Liquid/Short Duration funds, the category inflow heatmap reveals distinct monthly net inflow shifts across **Large Cap, Flexi Cap, Mid Cap, and Small Cap** categories (see `07_category_inflow_heatmap.png`).
 7. **Prime Working-Age Volume, Consistent Ticket Size:** Transaction volume is driven by investors aged **26–35 (41.1%)** and **36–45 (24.9%)**, while the median SIP ticket size remains consistent (~₹5,000) across all age brackets (see `08_investor_age_distribution_pie.png` and `09_sip_amount_by_age_boxplot.png`).
-8. **Geographic Concentration & B30 Reach:** Top states (led by Maharashtra, Gujarat, and Karnataka) drive the bulk of SIP volume, while **B30 cities** represent a meaningful share of overall transaction count (see `11_sip_amount_by_state.png` and `12_t30_vs_b30_city_tier_pie.png`).
+8. **Evenly Spread SIP Demand & B30 Reach:** **Madhya Pradesh (₹206.8 lakh)** leads SIP value and **Maharashtra (₹164.5 lakh)** is lowest, a gap of only 26%, which reflects synthetic investor data. **B30 cities** produce 33.7% of transactions (see `11_sip_amount_by_state.png` and `12_t30_vs_b30_city_tier_pie.png`).
 9. **Folio Base Doubled:** Total industry folios nearly doubled from **13.26 Cr (Jan 2022)** to **26.12 Cr (Dec 2025)**, crossing the 15 Cr, 20 Cr, and 25 Cr milestones (see `13_folio_count_growth.png`).
-10. **High Intra-Equity Correlation & Sector Concentration:** Top equity schemes show strong positive daily return correlations, with aggregate equity portfolios heavily weighted toward **Financial Services, IT, and Utilities/Energy** (see `14_nav_return_correlation_matrix.png` and `15_sector_allocation_donut.png`)."""
+10. **No Correlation Between Funds & Banking-Led Holdings:** Daily returns of the ten largest schemes are **uncorrelated (all pairs near zero)**, unlike real equity funds, which shows each NAV series was simulated separately. Combined holdings are led by **Banking (19.2%), IT (13.4%) and Pharma (12.0%)** (see `14_nav_return_correlation_matrix.png` and `15_sector_allocation_donut.png`)."""
     ),
 ]
 

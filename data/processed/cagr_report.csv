@@ -1,41 +1,41 @@
-amfi_code,scheme_name,fund_house,category,n_trading_days,cagr_pct
-120505,ICICI Pru Midcap Fund - Regular - Growth,ICICI Prudential MF,Equity,1149,32.09
-119598,SBI Small Cap Fund - Regular Plan - Growth,SBI Mutual Fund,Equity,1149,31.55
-149324,DSP Small Cap Fund - Regular - Growth,DSP Mutual Fund,Equity,1149,31.3
-148569,Mirae Asset Tax Saver Fund - Regular - Growth,Mirae Asset MF,Equity,1149,30.43
-100033,HDFC Mid-Cap Opportunities Fund - Regular - Growth,HDFC Mutual Fund,Equity,1149,29.31
-148567,Mirae Asset Large Cap Fund - Regular - Growth,Mirae Asset MF,Equity,1149,29.2
-120843,Kotak Flexicap Fund - Regular - Growth,Kotak Mahindra MF,Equity,1149,29.17
-149323,DSP Midcap Fund - Regular - Growth,DSP Mutual Fund,Equity,1149,28.4
-119094,Axis Midcap Fund - Regular - Growth,Axis Mutual Fund,Equity,1149,27.2
-119551,SBI Bluechip Fund - Regular Plan - Growth,SBI Mutual Fund,Equity,1149,24.82
-118632,Nippon India Large Cap Fund - Regular - Growth,Nippon India MF,Equity,1149,23.14
-120504,ICICI Pru Bluechip Fund - Direct - Growth,ICICI Prudential MF,Equity,1149,22.7
-101206,ABSL Frontline Equity Fund - Regular - Growth,Aditya Birla Sun Life MF,Equity,1149,22.6
-148568,Mirae Asset Emerging Bluechip Fund - Regular - Growth,Mirae Asset MF,Equity,1149,21.23
-119552,SBI Bluechip Fund - Direct Plan - Growth,SBI Mutual Fund,Equity,1149,21.19
-125497,HDFC Top 100 Fund - Direct Plan - Growth,HDFC Mutual Fund,Equity,1149,18.27
-120503,ICICI Pru Bluechip Fund - Regular - Growth,ICICI Prudential MF,Equity,1149,17.96
-102885,UTI Nifty 50 Index Fund - Regular - Growth,UTI Mutual Fund,Equity,1149,17.26
-102887,UTI Flexi Cap Fund - Regular - Growth,UTI Mutual Fund,Equity,1149,16.47
-120506,ICICI Pru Value Discovery Fund - Regular - Growth,ICICI Prudential MF,Equity,1149,16.43
-118633,Nippon India Large Cap Fund - Direct - Growth,Nippon India MF,Equity,1149,16.04
-118634,Nippon India Small Cap Fund - Regular - Growth,Nippon India MF,Equity,1149,15.85
-118635,Nippon India ETF Nifty 50 BeES,Nippon India MF,Equity,1149,15.6
-149322,DSP Top 100 Equity Fund - Regular - Growth,DSP Mutual Fund,Equity,1149,13.11
-120841,Kotak Bluechip Fund - Regular - Growth,Kotak Mahindra MF,Equity,1149,12.94
-125498,HDFC Mid-Cap Opportunities Fund - Direct - Growth,HDFC Mutual Fund,Equity,1149,11.01
-101207,ABSL Small Cap Fund - Regular - Growth,Aditya Birla Sun Life MF,Equity,1149,7.91
-119093,Axis Bluechip Fund - Direct - Growth,Axis Mutual Fund,Equity,1149,7.61
-120507,ICICI Pru Liquid Fund - Regular - Growth,ICICI Prudential MF,Debt,1149,6.96
-120844,Kotak Liquid Fund - Regular - Growth,Kotak Mahindra MF,Debt,1149,6.66
-119092,Axis Bluechip Fund - Regular - Growth,Axis Mutual Fund,Equity,1149,6.29
-101208,ABSL Liquid Fund - Regular - Growth,Aditya Birla Sun Life MF,Debt,1149,6.28
-120842,Kotak Emerging Equity Fund - Regular - Growth,Kotak Mahindra MF,Equity,1149,6.06
-119120,SBI Magnum Gilt Fund - Regular Plan - Growth,SBI Mutual Fund,Debt,1149,5.62
-118636,Nippon India Gilt Securities Fund - Regular - Growth,Nippon India MF,Debt,1149,5.05
-100025,HDFC Short Term Debt Fund - Regular - Growth,HDFC Mutual Fund,Debt,1149,4.38
-100016,HDFC Top 100 Fund - Regular Plan - Growth,HDFC Mutual Fund,Equity,1149,2.78
-119599,SBI Small Cap Fund - Direct Plan - Growth,SBI Mutual Fund,Equity,1149,2.41
-119095,Axis Small Cap Fund - Regular - Growth,Axis Mutual Fund,Equity,1149,1.06
-102886,UTI Mid Cap Fund - Regular - Growth,UTI Mutual Fund,Equity,1149,0.88
+amfi_code,scheme_name,fund_house,category,annualised_return_pct,cagr_1yr_pct,cagr_3yr_pct,cagr_5yr_pct,cagr_full_pct
+119094,Axis Midcap Fund - Regular - Growth,Axis Mutual Fund,Equity,27.1,29.91,36.24,,27.2
+100033,HDFC Mid-Cap Opportunities Fund - Regular - Growth,HDFC Mutual Fund,Equity,28.93,48.42,33.76,,29.31
+101206,ABSL Frontline Equity Fund - Regular - Growth,Aditya Birla Sun Life MF,Equity,22.63,44.94,32.73,,22.6
+148567,Mirae Asset Large Cap Fund - Regular - Growth,Mirae Asset MF,Equity,29.74,15.47,31.5,,29.2
+120505,ICICI Pru Midcap Fund - Regular - Growth,ICICI Prudential MF,Equity,31.51,32.17,29.65,,32.09
+119551,SBI Bluechip Fund - Regular Plan - Growth,SBI Mutual Fund,Equity,24.8,50.55,28.19,,24.82
+119598,SBI Small Cap Fund - Regular Plan - Growth,SBI Mutual Fund,Equity,31.13,83.61,28.08,,31.55
+120504,ICICI Pru Bluechip Fund - Direct - Growth,ICICI Prudential MF,Equity,22.39,13.65,27.89,,22.7
+102887,UTI Flexi Cap Fund - Regular - Growth,UTI Mutual Fund,Equity,16.21,11.22,26.21,,16.47
+120843,Kotak Flexicap Fund - Regular - Growth,Kotak Mahindra MF,Equity,29.68,28.32,25.41,,29.17
+149324,DSP Small Cap Fund - Regular - Growth,DSP Mutual Fund,Equity,31.0,63.36,25.32,,31.3
+149323,DSP Midcap Fund - Regular - Growth,DSP Mutual Fund,Equity,28.41,22.77,23.89,,28.4
+148569,Mirae Asset Tax Saver Fund - Regular - Growth,Mirae Asset MF,Equity,30.67,44.34,23.39,,30.43
+119093,Axis Bluechip Fund - Direct - Growth,Axis Mutual Fund,Equity,7.61,20.98,19.93,,7.61
+118633,Nippon India Large Cap Fund - Direct - Growth,Nippon India MF,Equity,15.66,29.13,18.49,,16.04
+102885,UTI Nifty 50 Index Fund - Regular - Growth,UTI Mutual Fund,Equity,17.54,19.08,18.25,,17.26
+118632,Nippon India Large Cap Fund - Regular - Growth,Nippon India MF,Equity,23.12,23.22,18.19,,23.14
+120506,ICICI Pru Value Discovery Fund - Regular - Growth,ICICI Prudential MF,Equity,16.44,34.36,18.1,,16.43
+125497,HDFC Top 100 Fund - Direct Plan - Growth,HDFC Mutual Fund,Equity,18.29,29.58,17.77,,18.27
+118635,Nippon India ETF Nifty 50 BeES,Nippon India MF,Equity,15.36,23.05,16.66,,15.6
+149322,DSP Top 100 Equity Fund - Regular - Growth,DSP Mutual Fund,Equity,12.89,19.2,16.61,,13.11
+120841,Kotak Bluechip Fund - Regular - Growth,Kotak Mahindra MF,Equity,13.03,17.64,16.45,,12.94
+119552,SBI Bluechip Fund - Direct Plan - Growth,SBI Mutual Fund,Equity,20.7,7.99,15.2,,21.19
+120503,ICICI Pru Bluechip Fund - Regular - Growth,ICICI Prudential MF,Equity,18.07,3.64,14.69,,17.96
+148568,Mirae Asset Emerging Bluechip Fund - Regular - Growth,Mirae Asset MF,Equity,21.65,9.59,13.53,,21.23
+125498,HDFC Mid-Cap Opportunities Fund - Direct - Growth,HDFC Mutual Fund,Equity,10.88,16.19,12.56,,11.01
+120842,Kotak Emerging Equity Fund - Regular - Growth,Kotak Mahindra MF,Equity,6.46,19.38,9.9,,6.06
+118634,Nippon India Small Cap Fund - Regular - Growth,Nippon India MF,Equity,15.76,23.5,8.6,,15.85
+120507,ICICI Pru Liquid Fund - Regular - Growth,ICICI Prudential MF,Debt,6.98,7.07,7.06,,6.96
+120844,Kotak Liquid Fund - Regular - Growth,Kotak Mahindra MF,Debt,6.67,6.78,6.56,,6.66
+101208,ABSL Liquid Fund - Regular - Growth,Aditya Birla Sun Life MF,Debt,6.27,6.91,6.08,,6.28
+119120,SBI Magnum Gilt Fund - Regular Plan - Growth,SBI Mutual Fund,Debt,5.68,5.17,5.56,,5.62
+100025,HDFC Short Term Debt Fund - Regular - Growth,HDFC Mutual Fund,Debt,4.3,2.85,4.77,,4.38
+118636,Nippon India Gilt Securities Fund - Regular - Growth,Nippon India MF,Debt,5.13,10.8,4.21,,5.05
+119092,Axis Bluechip Fund - Regular - Growth,Axis Mutual Fund,Equity,6.14,4.1,0.61,,6.29
+119599,SBI Small Cap Fund - Direct Plan - Growth,SBI Mutual Fund,Equity,1.98,10.36,0.18,,2.41
+100016,HDFC Top 100 Fund - Regular Plan - Growth,HDFC Mutual Fund,Equity,2.54,-2.31,0.16,,2.78
+102886,UTI Mid Cap Fund - Regular - Growth,UTI Mutual Fund,Equity,1.13,-12.85,-1.99,,0.88
+101207,ABSL Small Cap Fund - Regular - Growth,Aditya Birla Sun Life MF,Equity,7.65,-24.17,-3.16,,7.91
+119095,Axis Small Cap Fund - Regular - Growth,Axis Mutual Fund,Equity,1.47,-44.6,-11.22,,1.06
