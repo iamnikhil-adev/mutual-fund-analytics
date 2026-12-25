@@ -9,3 +9,6 @@ __pycache__/
 venv/
 .env
 project_audit*.txt
+
+# Internal intern guide (local only)
+Documents/*Preboarding*.pdf
