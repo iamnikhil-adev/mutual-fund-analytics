@@ -1,7 +1,8 @@
 """Create the Day 4 deliverables with the formulas given in the project brief.
 
 Outputs in data/processed: returns_computed, cagr_report, sharpe_values, sortino_values,
-alpha_beta, max_drawdown and fund_scorecard. Also saves reports/charts/benchmark_chart.png.
+alpha_beta, max_drawdown, fund_scorecard and rolling_alpha. Also saves benchmark_chart.png and
+rolling_alpha_chart.png in reports/charts.
 Run compute_day4_metrics.py first: it supplies the full-window Sharpe and Sortino ratios.
 """
 
@@ -15,6 +16,8 @@ from scipy.stats import linregress
 DATA_DIR = Path("data/processed")
 CHART_DIR = Path("reports/charts")
 TRADING_DAYS = 252
+QUARTER = 63  # trading days in three months
+COLOURS = ["#5B3FD6", "#F97316", "#0F9D8A", "#C026D3", "#8A6D3B"]
 # Scorecard weights from the brief. Every measure is ranked 0-100 before weighting.
 WEIGHTS = {"cagr_3yr_pct": 0.30, "sharpe_ratio": 0.25, "alpha_pct": 0.20, "expense_ratio_pct": 0.15, "max_drawdown_pct": 0.10}
 
@@ -38,6 +41,13 @@ def alpha_beta(returns: pd.DataFrame, benchmark: pd.Series) -> pd.DataFrame:
     return pd.DataFrame(rows).T
 
 
+def rolling_alpha(returns: pd.DataFrame, benchmark: pd.Series, window: int = QUARTER) -> pd.DataFrame:
+    """Annualised alpha (%) from the same OLS as alpha_beta, refitted on each trailing window."""
+    market = benchmark.rolling(window)
+    beta = returns.apply(lambda r: r.rolling(window).cov(benchmark)).div(market.var(), axis=0)
+    return ((returns.rolling(window).mean() - beta.mul(market.mean(), axis=0)) * TRADING_DAYS * 100).dropna()
+
+
 def drawdown_table(nav: pd.DataFrame) -> pd.DataFrame:
     """Deepest fall from a previous peak, with the dates it started and bottomed."""
     dd = nav / nav.cummax() - 1
@@ -55,7 +65,7 @@ def scorecard(table: pd.DataFrame) -> pd.Series:
 def benchmark_chart(nav: pd.DataFrame, bench: pd.DataFrame, codes: list, names: pd.Series, errors: pd.Series) -> None:
     start = nav.index[-1] - pd.DateOffset(years=3)
     fig, ax = plt.subplots(figsize=(12, 6))
-    for code, colour in zip(codes, ["#5B3FD6", "#F97316", "#0F9D8A", "#C026D3", "#8A6D3B"]):
+    for code, colour in zip(codes, COLOURS):
         line = nav.loc[start:, code]
         ax.plot(line / line.iloc[0] * 100, color=colour, lw=1.6, label=f"{names[code]} (tracking error {errors[code]:.0f}%)")
     for index, style in (("NIFTY50", "-"), ("NIFTY100", "--")):
@@ -67,6 +77,20 @@ def benchmark_chart(nav: pd.DataFrame, bench: pd.DataFrame, codes: list, names: 
     ax.legend(fontsize=9)
     fig.tight_layout()
     fig.savefig(CHART_DIR / "benchmark_chart.png", dpi=200)
+    plt.close(fig)
+
+
+def rolling_alpha_chart(alpha: pd.DataFrame, names: pd.Series) -> None:
+    fig, ax = plt.subplots(figsize=(12, 6))
+    for code, colour in zip(alpha, COLOURS):
+        ax.plot(alpha[code], color=colour, lw=1.4, label=names[code])
+    ax.axhline(0, color="#1F1147", lw=1, ls="--")
+    ax.set_title("Rolling 3-month alpha against Nifty 100, five highest-scoring funds", fontweight="bold")
+    ax.set_ylabel("Annualised alpha (%)")
+    ax.grid(alpha=0.3)
+    ax.legend(fontsize=9, ncols=5, loc="upper center", bbox_to_anchor=(0.5, -0.07), frameon=False)
+    fig.tight_layout()
+    fig.savefig(CHART_DIR / "rolling_alpha_chart.png", dpi=200)
     plt.close(fig)
 
 
@@ -109,7 +133,11 @@ def main() -> None:
         print(f"Saved {name}.csv: {len(df)} rows")
 
     names = fund.scheme_name.str.replace(r" - (Regular|Direct)( Plan)?( - Growth)?$", "", regex=True)
-    benchmark_chart(nav, bench, list(score.index[:5]), names, ab.tracking_error_pct)
+    top = list(score.index[:5])
+    benchmark_chart(nav, bench, top, names, ab.tracking_error_pct)
+    alpha = rolling_alpha(returns[top], n100)
+    alpha.round(2).to_csv(DATA_DIR / "rolling_alpha.csv")
+    rolling_alpha_chart(alpha, names)
     print("\nTop five by composite score:")
     print(score[["scheme_name", "composite_score"]].head().to_string())
 

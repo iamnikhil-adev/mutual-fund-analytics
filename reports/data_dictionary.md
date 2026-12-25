@@ -139,6 +139,7 @@
 | `cagr_report.csv` | One-year, three-year and full-window CAGR (%), at 252 trading days a year. Five-year is empty: the data has 1,150 days |
 | `sharpe_values.csv`, `sortino_values.csv` | Risk-adjusted ratios, risk-free rate 6.5% |
 | `alpha_beta.csv` | OLS on Nifty 100: beta, alpha (intercept × 252, %), R-squared, p-value and tracking error (%) |
+| `rolling_alpha.csv` | Annualised alpha (%) on Nifty 100 over each trailing 63 trading days. One column for each of the five highest-scoring schemes |
 | `scheme_code_check.csv` | Each scheme code with its name in the dataset, the name on mfapi.in, and whether they match |
 | `max_drawdown.csv` | Deepest fall from a peak (%), with peak and trough dates |
 | `fund_scorecard.csv` | Composite score out of 100 and rank: 30% three-year return, 25% Sharpe, 20% alpha, 15% expense ratio, 10% drawdown |

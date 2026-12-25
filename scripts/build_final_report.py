@@ -116,6 +116,7 @@ assert peak.month == "2025-12-01", "SIP peak is no longer December 2025"
 assert simple_score.idxmax() == score.idxmax(), "The two scores no longer agree on the top fund"
 assert latest_aum.index[0] == "SBI Mutual Fund", "AUM leader changed"
 assert aum_total.is_monotonic_increasing, "Tracked AUM no longer rises at every date"
+roll_alpha = load("rolling_alpha").set_index("date")
 assert (ols.p_value_beta >= 0.05).all(), "A beta is now significant: rewrite section 5.1"
 
 
@@ -382,10 +383,12 @@ p_perf1 = page(f"""<h2>5. Performance, Risk and Advanced Analytics</h2>
 <li><b>Sharpe</b> = (CAGR − 6.5%) ÷ annualised volatility. <b>Sortino</b> uses the standard deviation of negative-return days only.</li>
 <li><b>Alpha and beta</b> come from an ordinary least squares fit of daily returns on NIFTY 100, with alpha = intercept × 252. Results are in <code>alpha_beta.csv</code>.</li></ul>
 {note(f"<b>Alpha and beta are not usable here.</b> NIFTY 100 explains at most {ols.r_squared.max()*100:.1f}% of any scheme’s daily movement, and none of the 40 betas differs from zero at the 5% level. With beta near zero, “alpha” simply repeats the fund’s average return. Tracking error ({ols.tracking_error_pct.min():.0f}% to {ols.tracking_error_pct.max():.0f}%) only combines two unrelated volatilities.")}
-{row(chart("17_day4_sharpe_sortino_leaderboard", "Figure 20. Highest and lowest ten schemes on computed Sharpe and Sortino.", "42%"),
-     chart("benchmark_chart", "Figure 21. Top five funds against Nifty 50 and Nifty 100 over three years, with tracking error against Nifty 100.", "56%"))}
-{row(chart("16_risk_return_scatter", "Figure 22. <b>Supplied</b> 3-year return against volatility, by category.", "46%"),
-     f'''<div style="width:52%"><h4>Which metrics this report uses</h4><p>The supplied and computed metrics tell different stories. Their Sharpe ratios have a correlation of {num(metric_corr)}. For example, SBI Bluechip (119551) is {perf.sharpe_ratio[119551]} supplied and {m.sharpe_ratio[119551]:.2f} computed.</p><p>Funds are ranked on the computed values because they can be traced to daily NAVs.</p></div>''')}""")
+{row(chart("17_day4_sharpe_sortino_leaderboard", "Figure 20. Sharpe and Sortino, top and bottom ten.", "37%"),
+     chart("benchmark_chart", "Figure 21. Top five funds against Nifty 50 and Nifty 100 over three years.", "55%"))}
+{row(chart("16_risk_return_scatter", "Figure 22. <b>Supplied</b> 3-year return against volatility, by category.", "39%"),
+     chart("rolling_alpha_chart", "Figure 23. Rolling 3-month alpha of the five highest-scoring funds.", "57%"))}
+<p><b>Rolling 3-month alpha</b> repeats the regression on each trailing window of 63 trading days. Even the five best funds swing between {num(roll_alpha.min().min(), 0)}% and {num(roll_alpha.max().max(), 0)}%, and each is positive in {(roll_alpha > 0).mean().min()*100:.0f}% to {(roll_alpha > 0).mean().max()*100:.0f}% of windows. One quarter is too short to judge a fund, and the warning above applies here too.</p>
+<p><b>Which metrics this report uses.</b> The supplied and computed metrics tell different stories. Their Sharpe ratios have a correlation of {num(metric_corr)}. For example, SBI Bluechip (119551) is {perf.sharpe_ratio[119551]} supplied and {m.sharpe_ratio[119551]:.2f} computed. Funds are ranked on the computed values because they can be traced to daily NAVs.</p>""")
 
 order = card.sort_values("rank")
 score_rows = [[int(r["rank"]), c, short(c), num(r.cagr_3yr_pct, 1), num(r.sharpe_ratio), num(r.alpha_pct, 1), num(r.expense_ratio_pct), num(r.max_drawdown_pct, 1), num(r.composite_score, 1)] for c, r in order.iterrows()]
@@ -394,7 +397,7 @@ p_perf2 = page(f"""<h3>5.2 Composite scorecard</h3>
 <p class="formula">Score = 30% three-year return + 25% Sharpe + 20% alpha + 15% expense ratio + 10% drawdown</p>
 {table(["Rank", "Code", "Scheme", "3Y CAGR %", "Sharpe", "Alpha %", "Expense %", "Drawdown %", "Score"], score_rows[:5] + score_rows[-3:], "Table 11. Highest five and lowest three schemes (<code>fund_scorecard.csv</code>)", "small")}
 <p><b>Is the ranking sensitive to the weights?</b> A simpler score built only from CAGR, Sharpe, Sortino and drawdown gives nearly the same order (rank correlation {score_rank_corr:.2f}), with {short(simple_score.idxmax())} still first. This matters because alpha is not informative in this data.</p>
-{row(chart("18_day4_efficient_frontier", "Figure 23. Computed volatility against CAGR. Orange means a higher Sharpe ratio.", "50%"),
+{row(chart("18_day4_efficient_frontier", "Figure 24. Computed volatility against CAGR. Orange means a higher Sharpe ratio.", "50%"),
  '''<div style="width:48%"><h4>What the chart shows</h4><p>Schemes with similar volatility have very different returns. Around 14% volatility, CAGR runs from under 3% to over 29%. Volatility alone says little about which fund to choose.</p><p>All six debt schemes sit within about 2.2 points of the 6.5% risk-free line, so small return differences decide whether their Sharpe ratio is positive.</p></div>''')}
 <h3>5.3 Fund recommender</h3>
 <p><code>recommender.py</code> takes a risk appetite, keeps the matching risk grades, and returns the three highest Sharpe ratios. Low and Moderate use only the grade of the same name. High uses Moderately High, High and Very High, so no fund is offered above an investor’s appetite.</p>
@@ -415,24 +418,24 @@ p_perf3 = page(f"""<h3>5.4 Tail risk: VaR, CVaR and drawdown</h3>
      table(["Sub-category", "VaR %", "CVaR %"], tail_rows, "Table 14. Average by sub-category", "small w40"))}
 <p>The four riskiest schemes are all small-cap funds. On ₹1 lakh invested in {short(worst_var)}, the worst 5% of days each cost ₹{abs(var.var_95_daily[worst_var])*1e5:,.0f} or more, and ₹{abs(var.cvar_95_daily[worst_var])*1e5:,.0f} on average. Small-cap VaR averages {tail.var_95_daily['Small Cap']/tail.var_95_daily['Large Cap']:.1f} times that of large caps.</p>
 <p><b>Extreme losses are no worse than a normal distribution predicts.</b> Equity CVaR averages {tail_ratio:.2f} times VaR; a normal distribution gives 1.25. Real equity returns usually have fatter tails, so expect worse in practice.</p>
-{chart("19_day4_drawdown_curves", "Figure 24. Fall from previous peak: three best Sharpe schemes and two deepest drawdowns.", "68%")}
+{chart("19_day4_drawdown_curves", "Figure 25. Fall from previous peak: three best Sharpe schemes and two deepest drawdowns.", "68%")}
 {table(["Code", "Scheme", "Max drawdown %", "Peak", "Lowest point"], dd_rows, "Table 15. Three deepest drawdowns and when they happened", "small")}
 <h3>5.5 Rolling 90-day Sharpe</h3>
-{row(chart("rolling_sharpe_chart", f"Figure 25. Rolling 90-day annualised Sharpe for the five highest-scoring funds.", "60%"),
+{row(chart("rolling_sharpe_chart", f"Figure 26. Rolling 90-day annualised Sharpe for the five highest-scoring funds.", "60%"),
  '<p style="width:38%">Even the five highest-scoring funds spend time below zero. A single quarter can make a weak fund look excellent, so rolling values are useful for monitoring but not for choosing a fund.</p>')}""")
 
 by_hhi = hhi.sort_values(ascending=False).index
 month1 = retention["1"].dropna()
 p_perf4 = page(f"""<h3>5.6 Investor cohorts, SIP continuity and concentration</h3>
-{row(chart("20_day5_cohort_retention_heatmap", "Figure 26. Share of each monthly cohort that transacts again, by months since first transaction.", "47%"),
-     f'<div style="width:51%">{chart("21_day5_sip_stickiness_by_tier_age", "Figure 27. Investors with two or more SIPs (left) and total SIP value (right).")}'
+{row(chart("20_day5_cohort_retention_heatmap", "Figure 27. Share of each monthly cohort that transacts again, by months since first transaction.", "47%"),
+     f'<div style="width:51%">{chart("21_day5_sip_stickiness_by_tier_age", "Figure 28. Investors with two or more SIPs (left) and total SIP value (right).")}'
      + table(["First transaction", "SIP investors", "Average SIP ₹", "SIP ₹ Cr", "All investment ₹ Cr"], [[y, f"{int(r.sip_investors):,}", f"{r.avg_sip_amount:,.0f}", num(r.sip_total/1e7, 1), num(r.total_invested/1e7, 1)] for y, r in cohort.iterrows()], "Table 16. Investment by yearly cohort (all = SIP plus lumpsum)", "small") + "</div>")}
 <ul class="tight"><li><b>Most investors do not transact every month.</b> Between {month1.min():.0f}% and {month1.max():.0f}% of a cohort is active one month after joining. Early 2024 cohorts then hold at roughly 30–35%, so activity is irregular, not steadily falling.</li>
 <li><b>Later cohorts look weaker partly by construction.</b> All {tx.investor_id.nunique():,} investors come from one 17-month window, so frequent investors appear in early cohorts and later ones contain those who transact rarely.</li>
 <li><b>The 2024 cohort holds nearly all investment</b> because it has {cohort.sip_investors[2024]/cohort.sip_investors[2025]:.0f} times as many SIP investors. The 2025 cohort has the larger average SIP, but only {int(cohort.sip_investors[2025])} investors.</li>
 <li><b>Repeat rates are similar everywhere,</b> from {behaviour.repeat_sip_pct.min():.0f}% to {behaviour.repeat_sip_pct.max():.0f}% across age and city groups.</li></ul>
 <p><b>SIP continuity.</b> {len(cont):,} investors have six or more SIPs. Under the brief’s rule that an average gap above 35 days means at-risk, {at_risk:,} are at risk and {on_track_n} are on track ({on_track:.1f}%). A flag raised for almost everyone cannot guide action. With a median gap of {median_gap:.0f} days, a tiered rule would be more useful (Section 8.2).</p>
-{row(chart("sector_hhi", "Figure 28. Fifteen most concentrated equity schemes by sector HHI.", "49%"),
+{row(chart("sector_hhi", "Figure 29. Fifteen most concentrated equity schemes by sector HHI.", "49%"),
      table(["Code", "Scheme", "HHI", "Equal sectors"], [[c, short(c), f"{hhi[c]:.3f}", num(1/hhi[c], 1)] for c in [*by_hhi[:4], *by_hhi[-3:]]], "Table 17. Four most and three least concentrated", "small w48"))}
 <p><b>Concentration.</b> HHI is the sum of squared sector weights, and 1 ÷ HHI gives the equivalent number of equal-sized sectors. {short(top_hhi)} is a large-cap fund, yet it is more concentrated than any mid- or small-cap scheme here. {short(148569)} ranks second on HHI and also {rank[148569]}th on the scorecard, which shows why concentration needs its own limit next to Sharpe ratio.</p>""")
 
@@ -446,19 +449,19 @@ p_dash1 = page(f"""<h2>6. Power BI Dashboard Walkthrough</h2>
  ["Branding", "Bluestock logo and brand colours on every page"],
  ["Exports", "<code>dashboard/Dashboard.pdf</code> and four PNG files"]], "Table 18. Dashboard features", "small")}
 <h3>6.2 Page 1: Industry Overview</h3>
-{fig(DASH / "page1_industry_overview.png", "Figure 29. Industry Overview, December 2025 selected.", "94%")}
+{fig(DASH / "page1_industry_overview.png", "Figure 30. Industry Overview, December 2025 selected.", "94%")}
 <p><b>Business question:</b> how large is the market, and who leads it? <b>Takeaway:</b> tracked AUM rose at every reporting date, and three houses (SBI, ICICI Prudential and HDFC) manage {share.iloc[:3].sum():.0f}% of it. The industry-wide figures in the brief, ₹{BRIEF_AUM} L Cr and {BRIEF_SCHEMES:,} schemes, are higher because they cover every fund house.</p>""")
 
 p_dash2 = page(f"""<h3>6.3 Page 2: Fund Performance</h3>
-{fig(DASH / "page2_fund_performance.png", "Figure 30. Fund Performance, all schemes, sorted by scorecard rank.", "92%")}
+{fig(DASH / "page2_fund_performance.png", "Figure 31. Fund Performance, all schemes, sorted by scorecard rank.", "92%")}
 <p><b>Business question:</b> which funds pay best for the risk taken? <b>Takeaway:</b> the highest return is not the best risk-adjusted choice. {short(best_cagr)} has the top CAGR ({m.cagr_pct[best_cagr]}%) but ranks {int(m.sharpe_ratio.rank(ascending=False)[best_cagr])}th on Sharpe. Choosing a fund compares its growth with Nifty 100.</p>
 <h3>6.4 Page 3: Investor Analytics</h3>
-{fig(DASH / "page3_investor_analytics.png", "Figure 31. Investor Analytics, all states, ages and city tiers.", "92%")}
+{fig(DASH / "page3_investor_analytics.png", "Figure 32. Investor Analytics, all states, ages and city tiers.", "92%")}
 <p><b>Business question:</b> who is investing, where and how? <b>Takeaway:</b> SIPs are {type_count['SIP']:.0f}% of transactions but only {type_value['SIP']:.1f}% of value, because an average lumpsum is about {lump_mean/sips.amount_inr.mean():.0f} times an average SIP. Average SIP size is similar in every age group.</p>""")
 
 accounts = sip.active_sip_accounts_crore
 p_dash3 = page(f"""<h3>6.5 Page 4: SIP and Market Trends</h3>
-{fig(DASH / "page4_sip_market_trends.png", "Figure 32. SIP and Market Trends, all years and categories.", "94%")}
+{fig(DASH / "page4_sip_market_trends.png", "Figure 33. SIP and Market Trends, all years and categories.", "94%")}
 <p><b>Business question:</b> where is new money going? <b>Takeaway:</b> SIP accounts grew {(accounts.iloc[-1]/accounts.iloc[-13]-1)*100:.1f}% in the year to December 2025, and SIP inflows kept rising even while the supplied Nifty 50 fell from mid-2024. Regular investing did not follow the market down. Liquid funds take {liquid_share:.0f}% of category net inflow; this is usually short-term cash, so it should be read separately from long-term saving.</p>
 <h3>6.6 How teams can use it</h3>
 <p>The pages move from market to decision. Page 1 sets the scale, page 4 shows where money is flowing, page 3 shows who is investing, and page 2 supports the choice of fund.</p>
@@ -471,8 +474,8 @@ p_dash3 = page(f"""<h3>6.5 Page 4: SIP and Market Trends</h3>
 
 p_ext = page(f"""<h2>7. Forecasting, Access and Automation</h2>
 <h3>7.1 Five-year projection and portfolio optimisation</h3>
-{row(chart("monte_carlo_projection", f"Figure 33. 10,000 simulated paths for {short(mc.amfi_code[0])}.", "49%"),
-     chart("efficient_frontier", "Figure 34. Efficient frontier for the five highest-scoring equity funds, at most 40% in each.", "49%"))}
+{row(chart("monte_carlo_projection", f"Figure 34. 10,000 simulated paths for {short(mc.amfi_code[0])}.", "49%"),
+     chart("efficient_frontier", "Figure 35. Efficient frontier for the five highest-scoring equity funds, at most 40% in each.", "49%"))}
 <p>The projection puts the fund’s NAV between ₹{mc.nav_5yr_p5[0]:,.0f} and ₹{mc.nav_5yr_p95[0]:,.0f} in five years with 90% probability, against ₹{mc.nav_today[0]:,.0f} today. Combining five funds cuts volatility to {opt.risk_pct['Best Sharpe']:.1f}%, with a Sharpe ratio of {opt.sharpe['Best Sharpe']:.2f}.</p>
 {note("<b>Both results are too optimistic for real use.</b> The projection assumes that 4.4 years of strong simulated returns continue. The optimiser gains from funds that move independently, but real equity funds usually move together. The methods are ready; they need real data.")}
 <h3>7.2 Anomaly check and risk-grade model</h3>

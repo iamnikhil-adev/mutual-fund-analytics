@@ -150,6 +150,11 @@ pd.DataFrame({"schemes": groups.size(), "best": groups.scheme_name.first(), "bes
     ("md", "## 7. Top five funds against the benchmarks"),
     ("code", """from IPython.display import Image
 Image("reports/charts/benchmark_chart.png", width=900)"""),
+    ("md", "## 8. Rolling 3-month alpha\nThe alpha regression from section 4, refitted on each trailing window of 63 trading days for the five highest-scoring funds."),
+    ("code", """rolling = pd.read_csv(DATA / "rolling_alpha.csv", index_col="date", parse_dates=True).rename(columns=lambda c: fund.scheme_name[int(c)])
+display(Image("reports/charts/rolling_alpha_chart.png", width=900))
+pd.DataFrame({"lowest %": rolling.min(), "average %": rolling.mean(), "highest %": rolling.max(), "windows above zero %": (rolling > 0).mean() * 100}).round(1)"""),
+    ("md", "**Reading this result:** all five funds swing from large losses to large gains against the index within months, so one quarter says little about skill. As in section 4, these values cannot support a fund choice until real data is connected."),
 ]
 
 ADVANCED = [

@@ -12,7 +12,7 @@ sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "api")]
 
 from app import app  # noqa: E402
 from compute_day6_analytics import sector_hhi, sip_continuity, var_cvar  # noqa: E402
-from compute_metrics import alpha_beta, drawdown_table, trailing_cagr  # noqa: E402
+from compute_metrics import alpha_beta, drawdown_table, rolling_alpha, trailing_cagr  # noqa: E402
 from live_nav_fetch import same_fund  # noqa: E402
 from portfolio_optimization import MAX_WEIGHT, optimise  # noqa: E402
 from recommender import recommend_funds  # noqa: E402
@@ -59,6 +59,14 @@ def test_recommender_never_exceeds_the_risk_appetite():
 def test_scheme_names_are_matched_across_renames():
     assert same_fund("SBI Bluechip Fund - Regular Plan - Growth", "SBI Large Cap Fund - Regular Plan - Growth")
     assert not same_fund("HDFC Top 100 Fund - Direct Plan - Growth", "SBI SMALL CAP FUND - Direct Plan - Growth")
+
+
+def test_rolling_alpha_matches_a_regression_on_the_last_window():
+    rng = np.random.default_rng(1)
+    market, fund = pd.Series(rng.normal(0, 0.01, 200)), pd.DataFrame({1: rng.normal(0.001, 0.01, 200)})
+    rolled = rolling_alpha(fund, market, 63)
+    assert len(rolled) == 200 - 63 + 1
+    assert rolled[1].iloc[-1] == pytest.approx(alpha_beta(fund.tail(63), market.tail(63)).alpha_pct[1])
 
 
 def test_portfolio_weights_are_valid():

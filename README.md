@@ -4,7 +4,7 @@
 
 A Data Analyst Internship project for Bluestock Fintech. It takes ten raw mutual fund datasets through cleaning, a star-schema database and risk analysis, and presents the results in a Power BI dashboard, a web app, an API and a report.
 
-| 87,533 | 40 | 10 | 11 | 26 | 19 |
+| 87,533 | 40 | 10 | 11 | 27 | 20 |
 |:---:|:---:|:---:|:---:|:---:|:---:|
 | raw data rows | fund schemes | fund houses | database tables | charts | automated tests |
 
@@ -23,7 +23,7 @@ India's mutual fund industry manages over ₹81 lakh crore across 1,908 schemes,
 |---|---|
 | Data is fragmented | One pipeline loads all ten datasets into one database |
 | Funds are hard to compare | Every scheme gets the same risk and return measures, and one score out of 100 |
-| Benchmarks are not tracked | Alpha, beta and tracking error against Nifty 100 |
+| Benchmarks are not tracked | Alpha, beta, tracking error and rolling 3-month alpha against Nifty 100 |
 | Investor behaviour is unclear | Analysis by age, state and city tier, with cohorts and SIP gaps |
 | Reporting is slow | An interactive dashboard that refreshes from the pipeline output |
 
@@ -116,7 +116,7 @@ The pipeline takes about a minute. It creates `bluestock_mf.db`, which is not st
 python -m pytest
 ```
 
-You should see `19 passed`.
+You should see `20 passed`.
 
 ## Usage
 
@@ -183,6 +183,7 @@ The analysis scripts add three result tables. Query outputs: [ten SQLite queries
 | Sharpe | (CAGR − 6.5%) ÷ annual volatility | Return for each unit of risk |
 | Sortino | (CAGR − 6.5%) ÷ volatility of negative-return days | Return for each unit of downside risk |
 | Alpha, beta | Regression of daily returns on Nifty 100 | Return beyond the market, and sensitivity to it |
+| Rolling alpha | The same regression on each 63-trading-day window ([chart](reports/charts/rolling_alpha_chart.png)) | Whether alpha holds up over time |
 | Max drawdown | Largest fall from a peak | Worst loss an investor could have seen |
 | VaR, CVaR (95%) | 5th percentile of daily returns, and the average beyond it | Size of a bad day |
 | Sector HHI | Sum of squared sector weights | How concentrated a fund is |
