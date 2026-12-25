@@ -15,6 +15,8 @@ from recommender import recommend_funds  # noqa: E402
 DATA = ROOT / "data" / "processed"
 VIOLET, ORANGE = "#5B3FD6", "#F97316"
 px.defaults.color_discrete_sequence = [VIOLET, ORANGE, "#0F9D8A", "#C026D3", "#A78BFA", "#8A6D3B", "#1F1147", "#FDBA74", "#5EEAD4", "#94A3B8"]
+LABELS = {"date": "", "fund_house": "", "aum_lakh_crore": "₹ lakh crore", "cagr_pct": "CAGR %", "volatility_ann_pct": "Volatility %", "sub_category": "Category",
+          "aum_crore": "AUM (₹ Cr)", "amount_inr": "₹", "state": "", "age_group": "Age group", "transaction_date": "", "category": "", "net_inflow_crore": "₹ crore"}
 px.defaults.template = "plotly_white"
 st.set_page_config("Bluestock Mutual Fund Analytics", str(ROOT / "assets/bluestock-logo.png"), layout="wide")
 
@@ -39,8 +41,8 @@ with industry:
                                                    ("Latest folios", f"{folios.total_folios_crore.iloc[-1]} Cr"), ("Schemes, 10 houses", f"{now.num_schemes.sum():,}")]):
         col.metric(label, value)
     left, right = st.columns(2)
-    left.plotly_chart(px.line(aum.groupby("date", as_index=False).aum_lakh_crore.sum(), x="date", y="aum_lakh_crore", markers=True, title="AUM of the ten tracked houses (₹ L Cr)"))
-    right.plotly_chart(px.bar(now, x="aum_lakh_crore", y="fund_house", orientation="h", title=f"AUM by fund house, {day} (₹ L Cr)"))
+    left.plotly_chart(px.line(aum.groupby("date", as_index=False).aum_lakh_crore.sum(), x="date", y="aum_lakh_crore", markers=True, labels=LABELS, title="AUM of the ten tracked houses (₹ L Cr)"))
+    right.plotly_chart(px.bar(now, x="aum_lakh_crore", y="fund_house", orientation="h", labels=LABELS, title=f"AUM by fund house, {day} (₹ L Cr)"))
 
 with performance:
     fund, score, metrics = load("clean_fund_master"), load("fund_scorecard"), load("scheme_metrics_day4")
@@ -54,7 +56,7 @@ with performance:
     else:
         view = keep[["amfi_code", "sub_category", "plan"]].merge(metrics, on="amfi_code").merge(load("clean_performance")[["amfi_code", "aum_crore"]], on="amfi_code")
         left, right = st.columns(2)
-        left.plotly_chart(px.scatter(view, x="cagr_pct", y="volatility_ann_pct", size="aum_crore", color="sub_category", hover_name="scheme_name", title="Return against risk, sized by AUM"))
+        left.plotly_chart(px.scatter(view, x="cagr_pct", y="volatility_ann_pct", size="aum_crore", color="sub_category", hover_name="scheme_name", labels=LABELS, title="Return against risk, sized by AUM"))
         chosen = right.selectbox("Compare a fund with Nifty 100", keep.sort_values("scheme_name").scheme_name)
         code = keep.loc[keep.scheme_name == chosen, "amfi_code"].iloc[0]
         nav = load("clean_nav", "date").query("amfi_code == @code").set_index("date").nav
@@ -73,10 +75,10 @@ with investors:
         st.info("No transactions match these filters. Remove one to see results.")
     else:
         left, right = st.columns(2)
-        left.plotly_chart(px.bar(tx.groupby("state", as_index=False).amount_inr.sum().sort_values("amount_inr"), x="amount_inr", y="state", orientation="h", title="Transaction value by state (₹)"))
+        left.plotly_chart(px.bar(tx.groupby("state", as_index=False).amount_inr.sum().sort_values("amount_inr"), x="amount_inr", y="state", orientation="h", labels=LABELS, title="Transaction value by state (₹)"))
         right.plotly_chart(px.pie(tx, names="transaction_type", values="amount_inr", hole=0.55, title="Value by transaction type"))
-        left.plotly_chart(px.bar(tx[tx.transaction_type == "SIP"].groupby("age_group", as_index=False).amount_inr.mean(), x="age_group", y="amount_inr", title="Average SIP by age group (₹)"))
-        right.plotly_chart(px.line(tx.groupby(tx.transaction_date.dt.strftime("%Y-%m")).size().rename("transactions").reset_index(), x="transaction_date", y="transactions", title="Transactions per month"))
+        left.plotly_chart(px.bar(tx[tx.transaction_type == "SIP"].groupby("age_group", as_index=False).amount_inr.mean(), x="age_group", y="amount_inr", labels=LABELS, title="Average SIP by age group (₹)"))
+        right.plotly_chart(px.line(tx.groupby(tx.transaction_date.dt.strftime("%Y-%m")).size().rename("transactions").reset_index(), x="transaction_date", y="transactions", labels=LABELS, title="Transactions per month"))
 
 with trends:
     sip = load("clean_monthly_sip_inflows", "month")
@@ -88,4 +90,4 @@ with trends:
     left, right = st.columns(2)
     grid = flows[~flows.category.isin(["Liquid", "Short Duration"])].pivot(index="category", columns="month", values="net_inflow_crore")
     left.plotly_chart(px.imshow(grid, color_continuous_scale="Purples", aspect="auto", title="Net inflow by category and month (₹ Cr, excluding Liquid and Short Duration)"))
-    right.plotly_chart(px.bar(flows.groupby("category", as_index=False).net_inflow_crore.sum().nlargest(5, "net_inflow_crore").iloc[::-1], x="net_inflow_crore", y="category", orientation="h", title="Top five categories, FY2024-25 (₹ Cr)"))
+    right.plotly_chart(px.bar(flows.groupby("category", as_index=False).net_inflow_crore.sum().nlargest(5, "net_inflow_crore").iloc[::-1], x="net_inflow_crore", y="category", orientation="h", labels=LABELS, title="Top five categories, FY2024-25 (₹ Cr)"))
