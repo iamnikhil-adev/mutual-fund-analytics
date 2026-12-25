@@ -1,0 +1,43 @@
+erDiagram
+    dim_fund ||--o{ fact_nav : "amfi_code"
+    dim_date ||--o{ fact_nav : "date"
+    dim_fund ||--o{ fact_transactions : "amfi_code"
+    dim_fund ||--|| fact_performance : "amfi_code"
+    dim_fund ||--o{ fact_portfolio : "amfi_code"
+    dim_fund {
+        text amfi_code PK
+        text scheme_name
+        text fund_house
+        text sub_category
+        text risk_category
+    }
+    dim_date {
+        text date_id PK
+        date date
+        int year
+        int quarter
+    }
+    fact_nav {
+        text amfi_code FK
+        date date FK
+        real nav
+        real daily_return_pct
+    }
+    fact_transactions {
+        int tx_id PK
+        text investor_id
+        text amfi_code FK
+        text transaction_type
+        real amount_inr
+    }
+    fact_performance {
+        text amfi_code FK
+        real sharpe_ratio
+        real aum_crore
+    }
+    fact_portfolio {
+        text amfi_code FK
+        text stock_symbol
+        text sector
+        real weight_pct
+    }

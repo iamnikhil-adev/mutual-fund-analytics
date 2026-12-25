@@ -1,0 +1,40 @@
+flowchart LR
+    subgraph L1["1. Extract"]
+        direction LR
+        CSV["10 CSV datasets<br/>87,533 rows"]
+        API["mfapi.in<br/>live NAV check"]
+    end
+    subgraph L2["2. Transform"]
+        direction LR
+        CLEAN["Clean with Pandas"]
+        VALID["Validate codes<br/>and values"]
+    end
+    subgraph L3["3. Load"]
+        direction LR
+        FILES["Processed CSV files"]
+        DB[("SQLite<br/>11 tables")]
+        PG[("PostgreSQL<br/>optional")]
+    end
+    subgraph L4["4. Analyse"]
+        direction LR
+        RISK["Risk, return<br/>and scorecard"]
+        INV["Investors, cohorts<br/>and SIP gaps"]
+        ADV["Projection, portfolios<br/>and risk model"]
+        SQL["16 SQL queries"]
+    end
+    subgraph L5["5. Visualise"]
+        direction LR
+        PBI["Power BI dashboard"]
+        WEB["Streamlit app"]
+        REST["Flask API"]
+        DOC["Report and slides"]
+    end
+    L1 ==> L2 ==> L3 ==> L4 ==> L5
+    classDef src fill:#FFF1E6,stroke:#F97316,color:#1F1147
+    classDef work fill:#F3F0FD,stroke:#5B3FD6,color:#1F1147
+    classDef out fill:#5B3FD6,stroke:#2A0E73,color:#FFFFFF
+    classDef layer fill:none,stroke:#A78BFA
+    class CSV,API src
+    class CLEAN,VALID,DB,PG,FILES,RISK,INV,SQL,ADV work
+    class PBI,WEB,REST,DOC out
+    class L1,L2,L3,L4,L5 layer

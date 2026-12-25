@@ -1,0 +1,11 @@
+flowchart LR
+    A["3-year CAGR"] -- "30%" --> S(["Score<br/>out of 100"])
+    B["Sharpe ratio"] -- "25%" --> S
+    C["Alpha"] -- "20%" --> S
+    D["Expense ratio<br/>lower is better"] -- "15%" --> S
+    E["Max drawdown<br/>smaller is better"] -- "10%" --> S
+    S --> R["Rank 1 to 40"]
+    classDef m fill:#F3F0FD,stroke:#5B3FD6,color:#1F1147
+    classDef o fill:#5B3FD6,stroke:#2A0E73,color:#FFFFFF
+    class A,B,C,D,E m
+    class S,R o

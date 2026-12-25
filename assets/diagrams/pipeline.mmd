@@ -1,0 +1,18 @@
+flowchart TD
+    A["Read 10 raw CSV files"] --> B{"Required file<br/>missing?"}
+    B -- yes --> X["Stop with an error"]
+    B -- no --> C["Clean NAV<br/>fix dates, fill missing business days,<br/>remove duplicates and NAV of zero or less"]
+    B -- no --> D["Clean transactions<br/>standardise type and KYC status,<br/>remove amounts of zero or less"]
+    B -- no --> E["Clean performance<br/>flag negative Sharpe and<br/>expense ratios outside 0.1% to 2.5%"]
+    B -- no --> F["Clean 7 reference files<br/>dates and duplicate keys"]
+    C & D & E & F --> G[("Load SQLite")]
+    G --> H["Risk metrics and scorecard"]
+    H --> I["Cohorts, VaR, SIP gaps,<br/>sector concentration"]
+    I --> J["Anomaly check, projection,<br/>portfolios, risk model"]
+    J --> K["10 SQL queries and<br/>weekly summary"]
+    classDef step fill:#F3F0FD,stroke:#5B3FD6,color:#1F1147
+    classDef stop fill:#FFF1E6,stroke:#F97316,color:#1F1147
+    classDef load fill:#5B3FD6,stroke:#2A0E73,color:#FFFFFF
+    class A,C,D,E,F,H,I,J,K step
+    class B,X stop
+    class G load

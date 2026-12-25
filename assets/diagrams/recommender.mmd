@@ -1,0 +1,14 @@
+flowchart LR
+    Q{"Risk appetite?"}
+    Q -- Low --> L["Low"]
+    Q -- Moderate --> M["Moderate"]
+    Q -- High --> H["Moderately High,<br/>High, Very High"]
+    L & M & H --> S["Sort matching funds<br/>by Sharpe ratio"]
+    S --> T["Show the top 3"]
+    T --> W{"Sharpe below 0?"}
+    W -- yes --> Y["Add a warning"]
+    W -- no --> Z["Done"]
+    classDef a fill:#F3F0FD,stroke:#5B3FD6,color:#1F1147
+    classDef q fill:#FFF1E6,stroke:#F97316,color:#1F1147
+    class L,M,H,S,T,Y,Z a
+    class Q,W q

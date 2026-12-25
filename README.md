@@ -77,48 +77,7 @@ To see one fund in detail, right-click it in the scorecard and choose **Drill th
 
 The project follows the brief's five layers: extract, transform, load, analyse and visualise.
 
-```mermaid
-flowchart LR
-    subgraph L1["1. Extract"]
-        direction LR
-        CSV["10 CSV datasets<br/>87,533 rows"]
-        API["mfapi.in<br/>live NAV check"]
-    end
-    subgraph L2["2. Transform"]
-        direction LR
-        CLEAN["Clean with Pandas"]
-        VALID["Validate codes<br/>and values"]
-    end
-    subgraph L3["3. Load"]
-        direction LR
-        FILES["Processed CSV files"]
-        DB[("SQLite<br/>11 tables")]
-        PG[("PostgreSQL<br/>optional")]
-    end
-    subgraph L4["4. Analyse"]
-        direction LR
-        RISK["Risk, return<br/>and scorecard"]
-        INV["Investors, cohorts<br/>and SIP gaps"]
-        ADV["Projection, portfolios<br/>and risk model"]
-        SQL["16 SQL queries"]
-    end
-    subgraph L5["5. Visualise"]
-        direction LR
-        PBI["Power BI dashboard"]
-        WEB["Streamlit app"]
-        REST["Flask API"]
-        DOC["Report and slides"]
-    end
-    L1 ==> L2 ==> L3 ==> L4 ==> L5
-    classDef src fill:#FFF1E6,stroke:#F97316,color:#1F1147
-    classDef work fill:#F3F0FD,stroke:#5B3FD6,color:#1F1147
-    classDef out fill:#5B3FD6,stroke:#2A0E73,color:#FFFFFF
-    classDef layer fill:none,stroke:#A78BFA
-    class CSV,API src
-    class CLEAN,VALID,DB,PG,FILES,RISK,INV,SQL,ADV work
-    class PBI,WEB,REST,DOC out
-    class L1,L2,L3,L4,L5 layer
-```
+![Five layers: extract from CSV files and mfapi.in, transform with Pandas, load into CSV files, SQLite and PostgreSQL, analyse, and visualise in the dashboard, app, API and report](assets/diagrams/architecture.png)
 
 The analysis scripts, dashboard and web app read the processed files. The SQL queries, PostgreSQL loader and most API endpoints read the SQLite database.
 
@@ -192,76 +151,13 @@ You should see `19 passed`.
 
 `run_pipeline.py` runs every step in order and stops at the first error.
 
-```mermaid
-flowchart TD
-    A["Read 10 raw CSV files"] --> B{"Required file<br/>missing?"}
-    B -- yes --> X["Stop with an error"]
-    B -- no --> C["Clean NAV<br/>fix dates, fill missing business days,<br/>remove duplicates and NAV of zero or less"]
-    B -- no --> D["Clean transactions<br/>standardise type and KYC status,<br/>remove amounts of zero or less"]
-    B -- no --> E["Clean performance<br/>flag negative Sharpe and<br/>expense ratios outside 0.1% to 2.5%"]
-    B -- no --> F["Clean 7 reference files<br/>dates and duplicate keys"]
-    C & D & E & F --> G[("Load SQLite")]
-    G --> H["Risk metrics and scorecard"]
-    H --> I["Cohorts, VaR, SIP gaps,<br/>sector concentration"]
-    I --> J["Anomaly check, projection,<br/>portfolios, risk model"]
-    J --> K["10 SQL queries and<br/>weekly summary"]
-    classDef step fill:#F3F0FD,stroke:#5B3FD6,color:#1F1147
-    classDef stop fill:#FFF1E6,stroke:#F97316,color:#1F1147
-    classDef load fill:#5B3FD6,stroke:#2A0E73,color:#FFFFFF
-    class A,C,D,E,F,H,I,J,K step
-    class B,X stop
-    class G load
-```
+![Pipeline flow: read ten raw files, clean four groups, load SQLite, then run metrics, cohorts, projections and queries](assets/diagrams/pipeline.png)
 
 ## Database
 
 A star schema with two dimension tables and nine fact tables. The full definition is in [`schema.sql`](sql/schema.sql).
 
-```mermaid
-erDiagram
-    dim_fund ||--o{ fact_nav : "amfi_code"
-    dim_date ||--o{ fact_nav : "date"
-    dim_fund ||--o{ fact_transactions : "amfi_code"
-    dim_fund ||--|| fact_performance : "amfi_code"
-    dim_fund ||--o{ fact_portfolio : "amfi_code"
-    dim_fund {
-        text amfi_code PK
-        text scheme_name
-        text fund_house
-        text sub_category
-        text risk_category
-    }
-    dim_date {
-        text date_id PK
-        date date
-        int year
-        int quarter
-    }
-    fact_nav {
-        text amfi_code FK
-        date date FK
-        real nav
-        real daily_return_pct
-    }
-    fact_transactions {
-        int tx_id PK
-        text investor_id
-        text amfi_code FK
-        text transaction_type
-        real amount_inr
-    }
-    fact_performance {
-        text amfi_code FK
-        real sharpe_ratio
-        real aum_crore
-    }
-    fact_portfolio {
-        text amfi_code FK
-        text stock_symbol
-        text sector
-        real weight_pct
-    }
-```
+![Star schema: dim_fund links to NAV, transactions, performance and portfolio tables, and dim_date links to NAV](assets/diagrams/database.png)
 
 | Raw file | Table | Rows |
 |---|---|---:|
@@ -293,38 +189,11 @@ The analysis scripts add three result tables. Query outputs: [ten SQLite queries
 
 The 6.5% risk-free rate comes from the brief. The score ranks every fund on five measures and combines the ranks:
 
-```mermaid
-flowchart LR
-    A["3-year CAGR"] -- "30%" --> S(["Score<br/>out of 100"])
-    B["Sharpe ratio"] -- "25%" --> S
-    C["Alpha"] -- "20%" --> S
-    D["Expense ratio<br/>lower is better"] -- "15%" --> S
-    E["Max drawdown<br/>smaller is better"] -- "10%" --> S
-    S --> R["Rank 1 to 40"]
-    classDef m fill:#F3F0FD,stroke:#5B3FD6,color:#1F1147
-    classDef o fill:#5B3FD6,stroke:#2A0E73,color:#FFFFFF
-    class A,B,C,D,E m
-    class S,R o
-```
+<img src="assets/diagrams/scoring.png" alt="Score weights: 3-year CAGR 30%, Sharpe 25%, alpha 20%, expense ratio 15%, max drawdown 10%" width="560">
 
 The recommender never offers a fund above the investor's risk appetite:
 
-```mermaid
-flowchart LR
-    Q{"Risk appetite?"}
-    Q -- Low --> L["Low"]
-    Q -- Moderate --> M["Moderate"]
-    Q -- High --> H["Moderately High,<br/>High, Very High"]
-    L & M & H --> S["Sort matching funds<br/>by Sharpe ratio"]
-    S --> T["Show the top 3"]
-    T --> W{"Sharpe below 0?"}
-    W -- yes --> Y["Add a warning"]
-    W -- no --> Z["Done"]
-    classDef a fill:#F3F0FD,stroke:#5B3FD6,color:#1F1147
-    classDef q fill:#FFF1E6,stroke:#F97316,color:#1F1147
-    class L,M,H,S,T,Y,Z a
-    class Q,W q
-```
+![Recommender flow: match risk appetite to risk grades, sort by Sharpe ratio, show the top three and warn if Sharpe is below zero](assets/diagrams/recommender.png)
 
 For a Moderate investor it returns Mirae Asset Large Cap (1.60), SBI Bluechip (1.33) and Nippon India Large Cap (1.18).
 
