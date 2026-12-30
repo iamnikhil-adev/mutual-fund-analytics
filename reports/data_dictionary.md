@@ -154,7 +154,7 @@
 ---
 
 ## Data Quality & Assumptions
-1. **Business-day forward-fill (`fact_nav`):** `02_nav_history.csv` is reindexed to a full business-day calendar (`freq="B"`, `2022-01-03` to `2026-05-29`) and missing NAVs (holidays) are forward-filled (`ffill()`). `daily_return_pct` has `40` expected `NULL`s (one per scheme on its first date).
+1. **NAV forward-fill (`fact_nav`):** blank, zero and negative NAVs are rejected first. Missing publication days between `2022-01-03` and `2026-05-29` are then forward-filled (`ffill()`). Publication days are the weekdays on which the six real funds in `mfapi_key_schemes.csv` have a NAV, which leaves out 68 market holidays. The supplied file has a simulated NAV on those holidays too; these 2,720 rows are kept as supplied. `daily_return_pct` has `40` expected `NULL`s (one per scheme on its first date).
 2. **Expected `NULL`s in `fact_sip_industry`:** `yoy_growth_pct` contains `12` expected `NULL`s for `2022-01` through `2022-12`, where prior-year baseline data is unavailable.
 3. **Scheme codes are not real identifiers.** `scripts/live_nav_fetch.py` compares all 40 codes in `dim_fund` with the fund mfapi.in returns (`scheme_code_check.csv`): 32 belong to a different fund, 6 do not exist, 1 is the right fund but the other plan, and 1 matches. The codes are safe as keys inside this dataset but must not be used to join real AMFI data.
 4. **Codes in the project brief.** Expected fund, fund returned, and the correct code:

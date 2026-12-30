@@ -10,12 +10,37 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "api")]
 
+import clean_nav  # noqa: E402
 from app import app  # noqa: E402
+from cleaning_log import log_cleaning  # noqa: E402
 from compute_day6_analytics import sector_hhi, sip_continuity, var_cvar  # noqa: E402
 from compute_metrics import alpha_beta, drawdown_table, rolling_alpha, trailing_cagr  # noqa: E402
 from live_nav_fetch import same_fund  # noqa: E402
 from portfolio_optimization import MAX_WEIGHT, optimise  # noqa: E402
 from recommender import recommend_funds  # noqa: E402
+
+
+def test_clean_nav_rejects_bad_values_then_fills_publication_days(tmp_path, monkeypatch, capsys):
+    # 24 Jan has a good then a bad NAV, 25 Jan is bad, 26 Jan is a market holiday, 29 Jan is missing
+    pd.DataFrame({"amfi_code": 1, "date": ["2024-01-23", "2024-01-24", "2024-01-24", "2024-01-25", "2024-01-30", "2024-01-30"],
+                  "nav": [100, 102, 0, -5, 101, 103]}).to_csv(tmp_path / "02_nav_history.csv", index=False)
+    pd.DataFrame({"date": ["23-01-2024", "24-01-2024", "25-01-2024", "29-01-2024", "30-01-2024"]}).to_csv(tmp_path / "mfapi_key_schemes.csv", index=False)
+    monkeypatch.setattr(clean_nav, "RAW_DIR", tmp_path)
+    monkeypatch.setattr(clean_nav, "PROCESSED_DIR", tmp_path)
+    monkeypatch.setattr(clean_nav, "OUTPUT_FILE", tmp_path / "clean_nav.csv")
+    clean_nav.main()
+    clean = pd.read_csv(tmp_path / "clean_nav.csv")
+    assert list(clean.date) == ["2024-01-23", "2024-01-24", "2024-01-25", "2024-01-29", "2024-01-30"]
+    assert list(clean.nav) == [100, 102, 102, 102, 103]
+    log = capsys.readouterr().out
+    for line in ("Duplicates removed       : 1", "Missing values filled    : 2", "Invalid records rejected : 2", "PASSED"):
+        assert line in log
+
+
+def test_cleaning_log_fails_when_rows_go_missing():
+    raw = pd.DataFrame({"a": [1, 2, 3]})
+    assert log_cleaning("ok", raw, raw[:2], duplicates=1, rejected=0, checks={})
+    assert not log_cleaning("lost a row", raw, raw[:2], duplicates=0, rejected=0, checks={})
 
 
 def test_cagr_doubles_in_one_year_and_is_empty_without_history():

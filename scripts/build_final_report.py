@@ -16,6 +16,7 @@ import numpy as np
 import pandas as pd
 from PIL import Image
 
+from clean_nav import nav_calendar
 from recommender import recommend_funds
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -41,6 +42,7 @@ def load(name: str, **kw) -> pd.DataFrame:
 
 fund = load("clean_fund_master").set_index("amfi_code")
 nav = load("clean_nav", parse_dates=["date"]).pivot(index="date", columns="amfi_code", values="nav")
+holiday_navs = int((~nav.index.isin(nav_calendar(nav.index[0], nav.index[-1]))).sum()) * nav.shape[1]
 bench = load("clean_benchmark_indices", parse_dates=["date"]).pivot(index="date", columns="index_name", values="close_value")
 aum = load("clean_aum_by_fund_house").pivot(index="fund_house", columns="date", values="aum_lakh_crore")
 schemes_reported = load("clean_aum_by_fund_house").query("date == '2025-12-31'").num_schemes.sum()
@@ -299,11 +301,11 @@ p_etl1 = page(f"""<h2>3. ETL Pipeline and Data Quality Controls</h2>
 <p class="figcap">Figure 4. The six ETL steps, in order.</p>
 <p>All file locations use <code>pathlib.Path</code>. Running the pipeline again gives the same result, because the loader rebuilds the database from <code>sql/schema.sql</code> each time instead of adding to it.</p>
 <h3>3.2 NAV rules</h3>
-<ol><li>Parse dates and convert NAV to a number. Rows with an unreadable date or scheme code are dropped.</li>
+<ol><li>Parse dates and convert NAV to a number. Reject rows with an unreadable date or scheme code, a weekend date, or a NAV that is blank, zero or negative.</li>
 <li>Sort by scheme and date, then keep the last row where a scheme has two values for one day.</li>
-<li>Rebuild each scheme on a full business-day calendar and carry the last NAV forward over market holidays. A holiday then shows a 0% return instead of a gap.</li>
-<li>Remove any NAV that is zero or negative, then calculate the daily return.</li></ol>
-<p>The order matters. Returns are calculated only after gaps are filled, so a missing day cannot create a false multi-day jump in volatility or VaR.</p>
+<li>Carry the last NAV forward over missing publication days. The calendar is the weekdays on which six real large-cap funds published a NAV, so no value is invented for a market holiday.</li>
+<li>Calculate the daily return.</li></ol>
+<p>The order matters. Bad values are rejected before filling, so they cannot spread to later days. Returns are calculated after filling, so a missing day cannot create a false multi-day jump in volatility or VaR.</p>
 <h3>3.3 Transaction and performance rules</h3>
 {table(["Check", "Rule", "Action if it fails"], [
  ["Transaction type", "Must be SIP, Lumpsum or Redemption", "Variants such as “lump sum” are mapped; others are reported"],
@@ -322,7 +324,8 @@ p_etl2 = page(f"""<h3>3.5 Reconciliation results</h3>
  [[a, f"{b:,}", f"{c:,}", f"{d:,}", e, g] for a, b, c, d, e, g in parity], "Table 7. Row counts at each stage")}
 <p>Every dataset keeps the same row count from raw file to database, and the foreign-key check returns {fk_errors} errors. The only empty cells are 12 SIP growth values for 2022, which are expected because there is no 2021 data to compare with.</p>
 {table(["Quality check", "Before", "After"], [
- ["NAV rows needing holiday forward-fill", "0", f"0 (all {len(fund)} schemes already cover {len(nav):,} business days)"],
+ ["NAV publication days missing", "0", f"0 (all {len(fund)} schemes cover all {len(nav):,} weekdays)"],
+ ["Supplied NAVs dated on market holidays", f"{holiday_navs:,}", f"{holiday_navs:,} (simulated values, kept as supplied)"],
  ["NAV values at or below zero", "0", "0"],
  ["Daily return column", "Not present", "Added; 40 empty values, one per scheme on its first day"],
  ["Invalid transaction amounts or types", "0", "0"],

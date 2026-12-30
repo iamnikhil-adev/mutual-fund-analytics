@@ -70,7 +70,7 @@ CLEANING = [
 Runs the cleaning rules, compares raw and clean data, and confirms that the SQLite database holds every row."""),
     ("code", SETUP + "\nimport sqlite3\nimport clean_nav, clean_performance, clean_transactions, clean_reference_data"),
     ("md", """## 1. Run the cleaning steps
-- **NAV:** parse dates, drop duplicates, fill holidays forward on a business-day calendar, keep NAV above zero, then calculate returns.
+- **NAV:** reject unreadable dates and NAV of zero or less, drop duplicates, fill missing NAV publication days forward, then calculate returns.
 - **Transactions:** standardise type and KYC status, keep amounts above zero, drop duplicates.
 - **Performance:** check numeric fields, flag negative Sharpe ratios and expense ratios outside 0.1% to 2.5%.
 - **Reference data:** check dates and remove duplicate keys."""),
@@ -79,14 +79,13 @@ Runs the cleaning rules, compares raw and clean data, and confirms that the SQLi
     ("code", "clean_performance.main()"),
     ("code", "clean_reference_data.main()"),
     ("md", "## 2. Do the rules work on bad data?\nThe supplied files are already clean, so this small example shows what the NAV rules do with a duplicate, a missing day and an invalid value."),
-    ("code", """bad = pd.DataFrame({"date": ["2024-01-01", "2024-01-02", "2024-01-02", "2024-01-04", "2024-01-05"], "nav": [100, 101, 102, 103, -5]})
+    ("code", """bad = pd.DataFrame({"date": ["2024-01-23", "2024-01-24", "2024-01-24", "2024-01-25", "2024-01-30"], "nav": [100, 101, 102, -5, 103]})
 bad["date"] = pd.to_datetime(bad.date)
-fixed = bad.drop_duplicates("date", keep="last").set_index("date").reindex(pd.date_range("2024-01-01", "2024-01-05", freq="B"))
+fixed = bad[bad.nav > 0].drop_duplicates("date", keep="last").set_index("date").reindex(clean_nav.nav_calendar(bad.date.min(), bad.date.max()))
 fixed["nav"] = fixed.nav.ffill()
-fixed = fixed[fixed.nav > 0]
 fixed["daily_return_pct"] = fixed.nav.pct_change() * 100
 fixed"""),
-    ("md", "The duplicate keeps its last value, 3 January is filled from 2 January with a 0% return, and the negative NAV is removed."),
+    ("md", "The duplicate keeps its last value, and the negative NAV on 25 January is removed first. 25 and 29 January are then filled from 24 January with a 0% return. 26 January is Republic Day, a market holiday, so no value is made up for it."),
     ("md", "## 3. Row counts in the database"),
     ("code", """tables = {"dim_fund": "clean_fund_master", "fact_nav": "clean_nav", "fact_transactions": "clean_transactions", "fact_performance": "clean_performance", "fact_portfolio": "clean_portfolio_holdings", "fact_aum": "clean_aum_by_fund_house", "fact_sip_industry": "clean_monthly_sip_inflows", "fact_category_inflows": "clean_category_inflows", "fact_folio_count": "clean_industry_folio_count", "fact_benchmarks": "clean_benchmark_indices"}
 with sqlite3.connect("bluestock_mf.db") as db:

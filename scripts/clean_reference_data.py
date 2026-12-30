@@ -4,6 +4,8 @@ from pathlib import Path
 
 import pandas as pd
 
+from cleaning_log import log_cleaning
+
 RAW_DIR = Path("data/raw")
 PROCESSED_DIR = Path("data/processed")
 
@@ -25,13 +27,17 @@ def main() -> None:
         matches = sorted(RAW_DIR.glob(f"*{raw_name}*.csv"))
         if not matches:
             raise FileNotFoundError(f"No raw file matching *{raw_name}*.csv in {RAW_DIR}")
-        df = pd.read_csv(matches[0])
-        before = len(df)
+        raw = pd.read_csv(matches[0])
+        df = raw.copy()
         # An unreadable date raises here: these files are small and every row matters.
         df[date_col] = pd.to_datetime(df[date_col]).dt.strftime("%Y-%m-%d")
-        df = df.dropna(subset=key).drop_duplicates(subset=key, keep="last")
+        df = df.dropna(subset=key)
+        rejected = len(raw) - len(df)
+        df = df.drop_duplicates(subset=key, keep="last")
         df.to_csv(PROCESSED_DIR / f"{clean_name}.csv", index=False)
-        print(f"{clean_name:28s} {before:>6} rows in, {len(df):>6} rows out")
+        log_cleaning(raw_name, raw, df, duplicates=len(raw) - rejected - len(df), rejected=rejected, checks={
+            "unique key": not df.duplicated(key).any(),
+        })
 
 
 if __name__ == "__main__":

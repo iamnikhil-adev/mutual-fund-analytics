@@ -4,7 +4,7 @@
 
 A Data Analyst Internship project for Bluestock Fintech. It takes ten raw mutual fund datasets through cleaning, a star-schema database and risk analysis, and presents the results in a Power BI dashboard, a web app, an API and a report.
 
-| 87,533 | 40 | 10 | 11 | 27 | 20 |
+| 87,533 | 40 | 10 | 11 | 27 | 22 |
 |:---:|:---:|:---:|:---:|:---:|:---:|
 | raw data rows | fund schemes | fund houses | database tables | charts | automated tests |
 
@@ -116,7 +116,7 @@ The pipeline takes about a minute. It creates `bluestock_mf.db`, which is not st
 python -m pytest
 ```
 
-You should see `20 passed`.
+You should see `22 passed`.
 
 ## Usage
 

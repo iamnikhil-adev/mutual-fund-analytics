@@ -1,7 +1,7 @@
 flowchart TD
     A["Read 10 raw CSV files"] --> B{"Required file<br/>missing?"}
     B -- yes --> X["Stop with an error"]
-    B -- no --> C["Clean NAV<br/>fix dates, fill missing business days,<br/>remove duplicates and NAV of zero or less"]
+    B -- no --> C["Clean NAV<br/>reject NAV of zero or less, remove duplicates,<br/>fill missing NAV publication days"]
     B -- no --> D["Clean transactions<br/>standardise type and KYC status,<br/>remove amounts of zero or less"]
     B -- no --> E["Clean performance<br/>flag negative Sharpe and<br/>expense ratios outside 0.1% to 2.5%"]
     B -- no --> F["Clean 7 reference files<br/>dates and duplicate keys"]

@@ -1,7 +1,10 @@
 """Clean and validate scheme performance metrics into data/processed/clean_performance.csv."""
 
 from pathlib import Path
+
 import pandas as pd
+
+from cleaning_log import log_cleaning
 
 RAW_DIR = Path("data/raw")
 PROCESSED_DIR = Path("data/processed")
@@ -17,11 +20,8 @@ def find_performance_file() -> Path:
 
 def main() -> None:
     PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
-    input_file = find_performance_file()
-
-    # Load raw data
-    df = pd.read_csv(input_file)
-    input_rows = len(df)
+    raw = pd.read_csv(find_performance_file())
+    df = raw.copy()
 
     # Standardise IDs and text columns
     df["amfi_code"] = df["amfi_code"].astype(str).str.strip()
@@ -64,16 +64,12 @@ def main() -> None:
     # Export
     df.to_csv(OUTPUT_FILE, index=False)
 
-    # Summary
-    nulls = df.isnull().sum()
-    print(f"Input file                 : {input_file}")
-    print(f"Output file                : {OUTPUT_FILE}")
-    print(f"Input rows                 : {input_rows}")
-    print(f"Output rows                : {len(df)}")
-    print(f"Nulls introduced/remaining : {nulls[nulls > 0].to_dict()}")
-    print(f"Negative Sharpe count      : {neg_sharpe_count}")
-    print(f"Expense ratio min / max    : {df['expense_ratio_pct'].min():.2f}% / {df['expense_ratio_pct'].max():.2f}%")
-    print(f"Expense ratio out of range : {len(out_of_range)}")
+    log_cleaning("Scheme performance", raw, df, duplicates=len(raw) - len(df), rejected=0, checks={
+        "one row per scheme": df["amfi_code"].is_unique,
+        "no unreadable numbers": not df[numeric_cols].isna().any().any(),
+        "expense ratio 0.1% to 2.5%": out_of_range.empty,
+    })
+    print(f"  Negative Sharpe flagged  : {neg_sharpe_count}")
     if not out_of_range.empty:
         print(out_of_range[["amfi_code", "scheme_name", "expense_ratio_pct"]])
 

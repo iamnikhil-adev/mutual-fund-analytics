@@ -1,7 +1,10 @@
 """Clean and validate investor transactions into data/processed/clean_transactions.csv."""
 
 from pathlib import Path
+
 import pandas as pd
+
+from cleaning_log import log_cleaning
 
 RAW_DIR = Path("data/raw")
 PROCESSED_DIR = Path("data/processed")
@@ -17,11 +20,8 @@ def find_transactions_file() -> Path:
 
 def main() -> None:
     PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
-    input_file = find_transactions_file()
-
-    # Load raw data
-    df = pd.read_csv(input_file)
-    input_rows = len(df)
+    raw = pd.read_csv(find_transactions_file())
+    df = raw.copy()
 
     # Fix date & numeric formats
     df["transaction_date"] = pd.to_datetime(df["transaction_date"], errors="coerce")
@@ -54,8 +54,8 @@ def main() -> None:
     df = df.dropna(subset=["transaction_date", "amfi_code", "investor_id", "amount_inr"]).copy()
 
     # Validate amount_inr > 0
-    invalid_amt_count = int((df["amount_inr"] <= 0).sum())
     df = df[df["amount_inr"] > 0].copy()
+    rejected = len(raw) - len(df)
 
     # Remove duplicates
     dup_count = int(df.duplicated().sum())
@@ -64,20 +64,14 @@ def main() -> None:
     # Export
     df.to_csv(OUTPUT_FILE, index=False)
 
-    # Summary
-    print(f"Input file             : {input_file}")
-    print(f"Output file            : {OUTPUT_FILE}")
-    print(f"Input rows             : {input_rows}")
-    print(f"Output rows            : {len(df)}")
-    print(f"Invalid amounts (<=0)  : {invalid_amt_count}")
-    print(f"Duplicates dropped     : {dup_count}")
-    print(f"Unexpected tx types    : {unexpected_tx}")
-    print(f"Unique investors       : {df['investor_id'].nunique()}")
-    print(f"Date range             : {df['transaction_date'].min().date()} to {df['transaction_date'].max().date()}")
-    print("\ntransaction_type value counts:")
-    print(df["transaction_type"].value_counts())
-    print("\nkyc_status value counts:")
-    print(df["kyc_status"].value_counts())
+    log_cleaning("Investor transactions", raw, df, duplicates=dup_count, rejected=rejected, checks={
+        "amount above zero": bool((df["amount_inr"] > 0).all()),
+        "known transaction types": not unexpected_tx,
+        "known KYC status": bool(df["kyc_status"].isin(["Verified", "Pending"]).all()),
+    })
+    print(f"  Investors and dates      : {df['investor_id'].nunique():,} investors, {df['transaction_date'].min().date()} to {df['transaction_date'].max().date()}")
+    print(f"  Transaction types        : {df['transaction_type'].value_counts().to_dict()}")
+    print(f"  KYC status               : {df['kyc_status'].value_counts().to_dict()}")
 
 
 if __name__ == "__main__":
